@@ -4,24 +4,15 @@ function dayKey(d: Date): number {
   return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
 }
 
-function clock(d: Date): string {
-  const opts: Intl.DateTimeFormatOptions = { hour: "numeric" };
-  if (d.getMinutes() !== 0) opts.minute = "2-digit";
-  return new Intl.DateTimeFormat(undefined, opts).format(d);
-}
-
-/** "Today 12 PM", "Tomorrow 12 PM", "Thu 12 PM". */
+/** Always a hard date: "12/4/2026 12:00 PM EST (Tomorrow)". Today and Tomorrow are added in parentheses. */
 export function formatWhen(iso: string, nowMs: number = Date.now()): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   const diff = dayKey(d) - dayKey(new Date(nowMs));
-  const time = clock(d);
-  if (diff === 0) return `Today ${time}`;
-  if (diff === 1) return `Tomorrow ${time}`;
-  const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(d);
-  if (diff > 1 && diff < 7) return `${weekday} ${time}`;
-  const date = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(d);
-  return `${weekday} ${date} ${time}`;
+  const date = new Intl.DateTimeFormat("en-US", { month: "numeric", day: "numeric", year: "numeric" }).format(d);
+  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(d);
+  const rel = diff === 0 ? " (Today)" : diff === 1 ? " (Tomorrow)" : "";
+  return `${date} ${time}${rel}`;
 }
 
 export function formatScore(n: number | null): string | null {
