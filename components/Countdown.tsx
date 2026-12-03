@@ -42,10 +42,10 @@ export function Countdown({
   const cells: [number, string][] = d > 0 ? [[d, "days"], [h, "hrs"], [m, "min"]] : [[h, "hrs"], [m, "min"], [s, "sec"]];
   const spoken = d > 0 ? `${d} days, ${h} hours` : h > 0 ? `${h} hours, ${m} minutes` : `${m} minutes`;
   return (
-    <div>
+    <div className="text-center">
       <p className="text-sm font-bold uppercase tracking-widest text-accent">{label}</p>
       <p className="sr-only">{spoken}</p>
-      <div className="mt-2 flex gap-2" aria-hidden="true">
+      <div className="mt-2 flex justify-center gap-2" aria-hidden="true">
         {cells.map(([n, unit], i) => {
           const c = TILES[i % TILES.length];
           return (
