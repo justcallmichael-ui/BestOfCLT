@@ -91,15 +91,26 @@ export function seedPositions(n: number): number[] {
   return order;
 }
 
-/** Largest of 64, 32, 16 that fits both the configured field size and the approved count. */
+/**
+ * How many entrants make the bracket: every approved place, up to the configured maximum.
+ * At least 16 are needed. A field that is not a full bracket gets byes (see bracketSizeFor).
+ */
 export function selectFieldSize(approvedCount: number, configuredFieldSize: number): number {
-  const limit = Math.min(configuredFieldSize, approvedCount);
-  for (const size of [64, 32, 16]) {
-    if (size <= limit) return size;
+  const n = Math.min(configuredFieldSize, approvedCount, 64);
+  if (n < 16) {
+    throw new Error(
+      `Need at least 16 approved entrants to start the bracket (have ${approvedCount}, field size ${configuredFieldSize})`,
+    );
   }
-  throw new Error(
-    `Need at least 16 approved entrants to start the bracket (have ${approvedCount}, field size ${configuredFieldSize})`,
-  );
+  return n;
+}
+
+/** The bracket is the next power of two at or above the field: 16, 32 or 64 slots. */
+export function bracketSizeFor(fieldCount: number): number {
+  for (const size of [16, 32, 64]) {
+    if (fieldCount <= size) return size;
+  }
+  throw new Error(`Field of ${fieldCount} is larger than 64`);
 }
 
 /** Round name from the number of matchups in the round. */
@@ -148,20 +159,24 @@ export async function lockSeedingAndStart(
       [tournamentId],
     );
     const n = selectFieldSize(approved.length, configured);
+    const size = bracketSizeFor(n);
     const field = approved.slice(0, n); // index = seed - 1
-    const positions = seedPositions(n);
+    const positions = seedPositions(size);
+    // Seeds above n do not exist: whoever is paired with one of them gets a bye.
+    const entrantAt = (seed: number): string | null => (seed <= n ? field[seed - 1].id : null);
 
     for (let i = 0; i < n; i++) {
       const seed = i + 1;
       const pos = positions.indexOf(seed);
-      const region = Math.floor((pos * 4) / n) + 1;
+      const region = Math.floor((pos * 4) / size) + 1;
       await t.query(`update entrants set seed = $1, region = $2 where id = $3`, [seed, region, field[i].id]);
     }
 
-    const schedule = buildSchedule(n, start);
-    const totalRounds = Math.log2(n);
+    const schedule = buildSchedule(size, start);
+    const totalRounds = Math.log2(size);
+    const byes: { roundId: string; slot: number; winnerId: string }[] = [];
     for (let r = 1; r <= totalRounds; r++) {
-      const count = n / 2 ** r;
+      const count = size / 2 ** r;
       const windows = schedule.filter((s) => s.roundNumber === r);
       const opens = Math.min(...windows.map((w) => w.opensAt.getTime()));
       const closes = Math.max(...windows.map((w) => w.closesAt.getTime()));
@@ -171,19 +186,34 @@ export async function lockSeedingAndStart(
         [tournamentId, r, roundName(count), new Date(opens).toISOString(), new Date(closes).toISOString()],
       );
       for (let s = 0; s < count; s++) {
-        const a = r === 1 ? field[positions[2 * s] - 1].id : null;
-        const b = r === 1 ? field[positions[2 * s + 1] - 1].id : null;
+        const a = r === 1 ? entrantAt(positions[2 * s]) : null;
+        const b = r === 1 ? entrantAt(positions[2 * s + 1]) : null;
         const w = windows.find((x) => x.slot === s)!;
+        // A first round game with one real entrant is a bye: closed at once, the entrant moves on.
+        const bye = r === 1 && (a === null) !== (b === null);
+        const winner = bye ? (a ?? b) : null;
         await t.query(
-          `insert into matchups (round_id, slot, region, entrant_a_id, entrant_b_id, opens_at, closes_at, status)
-           values ($1, $2, $3, $4, $5, $6::timestamptz, $7::timestamptz, 'scheduled')`,
-          [row.id, s, regionFor(s, count), a, b, w.opensAt.toISOString(), w.closesAt.toISOString()],
+          `insert into matchups (round_id, slot, region, entrant_a_id, entrant_b_id, opens_at, closes_at, status, winner_id)
+           values ($1, $2, $3, $4, $5, $6::timestamptz, $7::timestamptz, $8, $9)`,
+          [row.id, s, regionFor(s, count), a, b, w.opensAt.toISOString(), w.closesAt.toISOString(), bye ? "closed" : "scheduled", winner],
         );
+        if (bye) byes.push({ roundId: row.id, slot: s, winnerId: winner! });
       }
+    }
+    for (const b of byes) {
+      const col = b.slot % 2 === 0 ? "entrant_a_id" : "entrant_b_id";
+      await t.query(
+        `update matchups set ${col} = $1
+         where id = (
+           select m2.id from matchups m2 join rounds r2 on r2.id = m2.round_id
+           where r2.tournament_id = $2 and r2.number = 2 and m2.slot = $3
+         )`,
+        [b.winnerId, tournamentId, Math.floor(b.slot / 2)],
+      );
     }
 
     await t.query(`insert into audit_log (actor, action, details) values ('system', 'lock_seeding', $1::jsonb)`, [
-      JSON.stringify({ tournamentId, fieldSize: n, rounds: totalRounds, startsAt: start.toISOString() }),
+      JSON.stringify({ tournamentId, fieldSize: n, bracketSize: size, byes: byes.length, rounds: totalRounds, startsAt: start.toISOString() }),
     ]);
     // Open anything that is already due.
     await advanceInTx(t, now);

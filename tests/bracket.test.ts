@@ -11,6 +11,7 @@ import {
   roundName,
   seedPositions,
   selectFieldSize,
+  bracketSizeFor,
 } from "@/lib/services/bracket";
 
 let db: Db;
@@ -111,7 +112,7 @@ describe("roundName", () => {
 });
 
 describe("field size selection", () => {
-  it.each([[70, 64], [64, 64], [40, 32], [20, 16]])("%i approved gives %i", async (approved, expected) => {
+  it.each([[70, 64], [64, 64], [56, 56], [40, 40], [20, 20], [16, 16]])("%i approved gives a field of %i", async (approved, expected) => {
     expect(selectFieldSize(approved, 64)).toBe(expected);
     const tid = await makeTournament(approved);
     const res = await lockSeedingAndStart(tid, T0);
@@ -131,6 +132,10 @@ describe("field size selection", () => {
 
   it("respects a smaller configured field size", () => {
     expect(selectFieldSize(70, 32)).toBe(32);
+  });
+
+  it("rounds the bracket up to 16, 32 or 64 slots", () => {
+    expect([16, 17, 32, 33, 56, 64].map(bracketSizeFor)).toEqual([16, 32, 32, 64, 64, 64]);
   });
 
   it("excludes pending, rejected and withdrawn entrants", async () => {
@@ -560,5 +565,57 @@ describe("scores cache helpers", () => {
     expect(scoresCacheControl(new Date(now.getTime() + 90_000), now)).toContain("s-maxage=90,");
     expect(scoresCacheControl(new Date(now.getTime() + 1_000), now)).toContain("s-maxage=5,");
     expect(scoresCacheControl(new Date(now.getTime() - 1_000), now)).toContain("s-maxage=5,");
+  });
+});
+
+
+describe("byes", () => {
+  it.each([[56, 64, 8], [40, 64, 24], [20, 32, 12], [33, 64, 31]])(
+    "%i places in a %i bracket give %i byes",
+    async (approved, size, byes) => {
+      const tid = await makeTournament(approved);
+      await lockSeedingAndStart(tid, T0);
+      const r1 = await db.query<{ a: string | null; b: string | null; status: string; winner_id: string | null; slot: number }>(
+        `select m.entrant_a_id a, m.entrant_b_id b, m.status, m.winner_id, m.slot
+         from matchups m join rounds r on r.id = m.round_id
+         where r.tournament_id = $1 and r.number = 1 order by m.slot`,
+        [tid],
+      );
+      expect(r1).toHaveLength(size / 2);
+      const byeRows = r1.filter((m) => (m.a === null) !== (m.b === null));
+      expect(byeRows).toHaveLength(byes);
+      for (const m of byeRows) {
+        expect(m.status).toBe("closed");
+        expect(m.winner_id).toBe(m.a ?? m.b);
+      }
+      // No game has two empty sides, and real games are still scheduled.
+      expect(r1.filter((m) => m.a === null && m.b === null)).toHaveLength(0);
+      expect(r1.filter((m) => m.status === "scheduled" || m.status === "open")).toHaveLength(size / 2 - byes);
+      // Bye winners are already in round two, and the top seeds are the ones who got them.
+      const seeds = await db.query<{ seed: number }>(
+        `select e.seed from entrants e join matchups m on m.winner_id = e.id join rounds r on r.id = m.round_id
+         where r.tournament_id = $1 and r.number = 1 and ((m.entrant_a_id is null) <> (m.entrant_b_id is null))
+         order by e.seed`,
+        [tid],
+      );
+      expect(seeds.map((x) => x.seed)).toEqual(Array.from({ length: byes }, (_, i) => i + 1));
+      const r2 = await db.query<{ a: string | null; b: string | null }>(
+        `select m.entrant_a_id a, m.entrant_b_id b from matchups m join rounds r on r.id = m.round_id
+         where r.tournament_id = $1 and r.number = 2`,
+        [tid],
+      );
+      const placed = r2.reduce((n, m) => n + (m.a ? 1 : 0) + (m.b ? 1 : 0), 0);
+      expect(placed).toBe(byes);
+    },
+  );
+
+  it("plays a 20 place field to a champion", async () => {
+    const tid = await makeTournament(20);
+    await lockSeedingAndStart(tid, T0);
+    for (let day = 0; day < 40; day++) {
+      await advanceDueRounds(new Date(T0.getTime() + day * 86400000 + 13 * 3600000));
+    }
+    const [t] = await db.query<{ status: string }>(`select status from tournaments where id = $1`, [tid]);
+    expect(t.status).toBe("complete");
   });
 });

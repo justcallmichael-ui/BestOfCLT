@@ -61,7 +61,7 @@ export function CreateTournamentForm() {
       <Field label="Category">
         <input className={inputCls} value={category} placeholder="pizza" onChange={(e) => setCategory(e.target.value)} />
       </Field>
-      <Field label="Field size">
+      <Field label="Largest field (every approved place up to this many makes the bracket)">
         <select className={inputCls} value={fieldSize} onChange={(e) => setFieldSize(Number(e.target.value))}>
           <option value={16}>16</option>
           <option value={32}>32</option>

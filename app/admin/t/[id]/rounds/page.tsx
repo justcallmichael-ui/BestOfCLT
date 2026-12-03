@@ -53,11 +53,11 @@ export default async function SchedulePage({ params }: { params: Promise<{ id: s
                 return (
                   <li key={m.id} className="rounded-lg border border-neutral-200 p-3 text-sm">
                     <p className="font-semibold">
-                      {a?.name ?? "TBD"} <span className="font-normal text-neutral-500">vs</span> {b?.name ?? "TBD"}
+                      {a?.name ?? (m.status === "closed" ? "BYE" : "TBD")} <span className="font-normal text-neutral-500">vs</span> {b?.name ?? (m.status === "closed" ? "BYE" : "TBD")}
                     </p>
                     <p className="text-neutral-600">{m.round_name} · {statusLabel[m.status]}</p>
                     {m.status !== "scheduled" && <p>{m.status === "open" ? "Live count" : "Final count"}: {m.live_a} to {m.live_b}</p>}
-                    {winner && <p>Winner: <b>{winner}</b> ({m.decided_by})</p>}
+                    {winner && <p>Winner: <b>{winner}</b> ({m.decided_by ?? "bye"})</p>}
                     {m.status !== "scheduled" && a && b && <OverrideButtons matchupId={m.id} a={a} b={b} live={m.status === "open"} />}
                   </li>
                 );

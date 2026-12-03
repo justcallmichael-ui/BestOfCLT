@@ -7,14 +7,20 @@ export const metadata: Metadata = { title: "How it works" };
 const everyone = [
   [
     "Nominate.",
-    "For one week, add any local Charlotte area pizza place by its Instagram handle, or upvote the ones already listed. No national chains.",
+    "For about a week, add any local Charlotte area pizza place by its Instagram handle, or upvote the ones already listed. Each person gets 5 upvotes. No national chains. A local group with several locations and one Instagram counts as one place. Nominations close at the time on the countdown.",
   ],
-  ["The field is set.", "The 64 places with the most upvotes make the tournament. More upvotes means a better seed."],
+  [
+    "The field is set.",
+    "Every place that makes the cut is in, up to 64. More upvotes means a better seed. A tie at the cut line goes to the place that reached that vote count first. If the bracket is not full, the top seeds get a bye and skip the first round.",
+  ],
   [
     "Vote.",
     "New matchups open every day at noon and stay open for 24 hours. Swipe toward your pick. One vote per matchup.",
   ],
-  ["Winners advance.", "When a matchup closes, the winner moves on. Two weeks later, one place is the champion."],
+  [
+    "Winners advance.",
+    "When a matchup closes, the place with the most votes moves on. A tie goes to the higher seed. Round by round, one place becomes the champion.",
+  ],
 ];
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -22,14 +28,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const base = `/t/${encodeURIComponent(slug)}`;
   const owners = [
     ["It's free.", "There's no cost and nothing to sign up for. If your customers nominate you, you're in."],
-    ["Get in the field.", "Ask your followers to upvote you during nomination week. The top 64 make it."],
+    ["Get in the field.", "Ask your followers to upvote you during nomination week. Every place that makes the cut gets in, up to 64, and the top seeds may get a bye."],
     ["Know your game day.", "The bracket shows who you play and when your matchup opens."],
     ["Rally your fans.", "Share the voting link in your stories on game day. Every matchup is decided by votes."],
     [
       "Fair play.",
-      "One vote per person per matchup. Suspicious voting is reviewed and can be removed from the count.",
+      "One vote per person per matchup. Fake or duplicate votes and entries are removed. A place that is not eligible, like a chain or a closed business, is removed and the next place in line takes the spot.",
     ],
-    ["Ties.", "The better seed advances."],
+    ["Ties.", "If a matchup ends tied, the better seed advances."],
   ];
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-6">

@@ -91,7 +91,7 @@ export async function createTournament(input: CreateTournamentInput): Promise<{ 
   const slug = input.slug.trim().toLowerCase();
   if (!name || !category) throw new AdminError("Name and category are required");
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new AdminError("Slug can use lowercase letters, numbers and dashes only");
-  if (![16, 32, 64].includes(input.fieldSize)) throw new AdminError("Field size must be 16, 32 or 64");
+  if (!Number.isInteger(input.fieldSize) || input.fieldSize < 16 || input.fieldSize > 64) throw new AdminError("Field size must be a whole number from 16 to 64");
   if (!Number.isInteger(input.roundDays) || input.roundDays < 1 || input.roundDays > 30) {
     throw new AdminError("Round length must be 1 to 30 days");
   }
@@ -135,7 +135,7 @@ export async function updateTournament(input: UpdateTournamentInput): Promise<vo
       add("category", input.category.trim());
     }
     if (input.fieldSize !== undefined) {
-      if (![16, 32, 64].includes(input.fieldSize)) throw new AdminError("Field size must be 16, 32 or 64");
+      if (!Number.isInteger(input.fieldSize) || input.fieldSize < 16 || input.fieldSize > 64) throw new AdminError("Field size must be a whole number from 16 to 64");
       if (t.status === "bracket" || t.status === "complete") throw new AdminError("Field size is locked once the bracket starts", 409);
       add("field_size", input.fieldSize);
     }

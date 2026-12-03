@@ -199,9 +199,12 @@ function RoundList({ round }: { round: BracketRound }) {
 
 function Match({ m, showRegion }: { m: BracketMatchup; showRegion: boolean }) {
   const decided = m.winnerId !== null;
+  const isBye = m.status === "closed" && (m.a === null || m.b === null);
   const statusText =
     m.status === "open" ? "Live" : m.status === "closed" ? "Final" : `Opens ${formatWhen(m.opensAt)}`;
-  const label = `${m.a?.displayName ?? "To be decided"} versus ${m.b?.displayName ?? "to be decided"}, ${statusText}`;
+  const label = isBye
+    ? `${m.a?.displayName ?? m.b?.displayName} has a bye to the next round`
+    : `${m.a?.displayName ?? "To be decided"} versus ${m.b?.displayName ?? "to be decided"}, ${statusText}`;
   return (
     <>
       {showRegion ? <span className="bracket-region">Region {m.region}</span> : null}
@@ -210,14 +213,14 @@ function Match({ m, showRegion }: { m: BracketMatchup; showRegion: boolean }) {
         aria-label={label}
         className="bracket-card overflow-hidden rounded-xl border-2 border-line bg-panel"
       >
-        <Slot e={m.a} votes={score(m.votesA)} winner={decided && m.winnerId === m.a?.id} lost={decided && m.winnerId !== m.a?.id} />
+        <Slot empty={isBye ? "BYE" : "TBD"} e={m.a} votes={score(m.votesA)} winner={decided && m.winnerId === m.a?.id} lost={decided && m.winnerId !== m.a?.id} />
         <div className="h-0.5 bg-line" />
-        <Slot e={m.b} votes={score(m.votesB)} winner={decided && m.winnerId === m.b?.id} lost={decided && m.winnerId !== m.b?.id} />
+        <Slot empty={isBye ? "BYE" : "TBD"} e={m.b} votes={score(m.votesB)} winner={decided && m.winnerId === m.b?.id} lost={decided && m.winnerId !== m.b?.id} />
         <div className="flex items-center justify-between gap-2 border-t-2 border-line px-3 py-1.5 text-xs">
           {m.status === "open" ? (
             <span className="display rounded bg-accent px-1.5 py-0.5 text-sm text-accent-ink">Live</span>
           ) : m.status === "closed" ? (
-            <span className="font-semibold uppercase tracking-widest text-muted">Final</span>
+            <span className="font-semibold uppercase tracking-widest text-muted">{isBye ? "Bye to the next round" : "Final"}</span>
           ) : (
             <span className="text-muted">{statusText}</span>
           )}
@@ -227,11 +230,11 @@ function Match({ m, showRegion }: { m: BracketMatchup; showRegion: boolean }) {
   );
 }
 
-function Slot({ e, votes, winner, lost }: { e: Entrant | null; votes: string | null; winner: boolean; lost: boolean }) {
+function Slot({ e, votes, winner, lost, empty = "TBD" }: { e: Entrant | null; votes: string | null; winner: boolean; lost: boolean; empty?: string }) {
   if (!e) {
     return (
       <div className="flex min-h-12 items-center px-3 py-2 text-muted">
-        <span className="display text-lg tracking-widest">TBD</span>
+        <span className="display text-lg tracking-widest">{empty}</span>
       </div>
     );
   }
