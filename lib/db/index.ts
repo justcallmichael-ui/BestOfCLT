@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export interface Db {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>;
@@ -24,7 +25,7 @@ function wrapTx(sql: Runner): Db {
 }
 
 function createProdDb(url: string): Db {
-  const sql = postgres(url, { prepare: false, max: 5 });
+  const sql = postgres(url, { prepare: false, max: 5, fetch_types: false });
   return {
     async query<T>(text: string, params: unknown[] = []) {
       return (await sql.unsafe(text, params as never[])) as unknown as T[];
@@ -35,8 +36,30 @@ function createProdDb(url: string): Db {
   };
 }
 
+// Workers cannot reuse a connection across requests, so on Cloudflare each request
+// gets its own client (Hyperdrive pools the real connections). Elsewhere one is shared.
+const perRequest = new WeakMap<object, Db>();
+
+function cloudflareDb(): Db | null {
+  try {
+    const { env, ctx } = getCloudflareContext();
+    const url = (env as { HYPERDRIVE?: { connectionString: string } }).HYPERDRIVE?.connectionString;
+    if (!url) return null;
+    let db = perRequest.get(ctx);
+    if (!db) {
+      db = createProdDb(url);
+      perRequest.set(ctx, db);
+    }
+    return db;
+  } catch {
+    return null;
+  }
+}
+
 export function getDb(): Db {
   if (testDb) return testDb;
+  const cf = cloudflareDb();
+  if (cf) return cf;
   if (prodDb) return prodDb;
   const url = process.env.DATABASE_URL;
   if (!url) {
