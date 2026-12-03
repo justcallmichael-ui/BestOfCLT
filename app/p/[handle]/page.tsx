@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return entrantMetadata({ params: Promise.resolve(found) });
 }
 
-/** Short link for a place, for stories and bio: bestofclt.com/p/handle. Same page, no redirect. */
+/** Short link for a place, for stories and bio: cltbestof.com/p/handle. Same page, no redirect. */
 export default async function ShortEntrantPage({ params }: Props) {
   const found = await slugFor((await params).handle);
   if (!found) notFound();

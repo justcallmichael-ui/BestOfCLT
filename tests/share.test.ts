@@ -95,15 +95,15 @@ describe("groupGameDays", () => {
 describe("captions", () => {
   it("writes the announcement caption for an open day", () => {
     const [day] = groupGameDays([mk(D1, "joes", "marios", { status: "open" }), mk(D1, "a", "b", { status: "open" })]);
-    const [c] = announcementCaptions(day, "bestofclt.com");
+    const [c] = announcementCaptions(day, "cltbestof.com");
     expect(c).toBe(
-      ["Round of 64: today's matchups are live.", "", "@joes vs @marios", "@a vs @b", "", "Vote at bestofclt.com. Link in bio."].join("\n"),
+      ["Round of 64: today's matchups are live.", "", "@joes vs @marios", "@a vs @b", "", "Vote at cltbestof.com. Link in bio."].join("\n"),
     );
   });
 
   it("uses the weekday for an upcoming day and skips undecided matchups", () => {
     const [day] = groupGameDays([mk(D1, "joes", "marios"), mk(D1, "x", null)]);
-    const [c] = announcementCaptions(day, "bestofclt.com");
+    const [c] = announcementCaptions(day, "cltbestof.com");
     expect(c.split("\n")[0]).toBe("Round of 64: Thursday's matchups.");
     expect(c).toContain("@joes vs @marios");
     expect(c).not.toContain("@x");
@@ -115,11 +115,11 @@ describe("captions", () => {
     const b = mk(D1, "pete", "sal", { status: "closed", votesA: 40, votesB: 12 });
     b.winnerId = b.a!.id;
     const [day] = groupGameDays([a, b]);
-    const [c] = resultsCaptions(day, "bestofclt.com");
+    const [c] = resultsCaptions(day, "cltbestof.com");
     expect(c).toContain("@marios def. @joes, 123 to 98");
     expect(c).toContain("@pete def. @sal, 40 to 12");
     expect(c.split("\n")[0]).toBe("Round of 64 results.");
-    expect(c.endsWith("Full bracket at bestofclt.com. Link in bio.")).toBe(true);
+    expect(c.endsWith("Full bracket at cltbestof.com. Link in bio.")).toBe(true);
   });
 
   it("splits into numbered captions of at most 20 mentions", () => {
@@ -142,8 +142,8 @@ describe("captions", () => {
   });
 
   it("builds the host and vote link from the site url", () => {
-    expect(siteHost("https://www.bestofclt.com/")).toBe("www.bestofclt.com");
-    expect(voteUrl("pizza", "https://bestofclt.com/")).toBe("https://bestofclt.com/t/pizza/vote");
+    expect(siteHost("https://www.cltbestof.com/")).toBe("www.cltbestof.com");
+    expect(voteUrl("pizza", "https://cltbestof.com/")).toBe("https://cltbestof.com/t/pizza/vote");
   });
 });
 

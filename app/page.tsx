@@ -20,7 +20,7 @@ async function newest(): Promise<{ slug: string; status: string } | null> {
 export default async function Home() {
   const t = await newest();
   if (t) {
-    // Show the live tournament right here so the address stays bestofclt.com.
+    // Show the live tournament right here so the address stays cltbestof.com.
     return (
       <>
         <TournamentNav slug={t.slug} initialStatus={t.status} />
