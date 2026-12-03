@@ -5,7 +5,7 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "190f8983041c488d88372b72e43197e7" }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "190f8983041c488d88372b72e43197e7", "localConnectionString": "postgres://local:local@127.0.0.1:5432/local" }],
   "observability": { "enabled": true },
   "triggers": { "crons": ["0 9 * * *"] }
 }
