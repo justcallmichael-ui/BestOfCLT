@@ -10,6 +10,7 @@ import { Countdown } from "./Countdown";
 import { atHandle, isNoIg } from "@/lib/handles";
 import { PlaceLogo } from "./PlaceLogo";
 import { ErrorBlock, LoadingBlock } from "./Status";
+import { ShareBar } from "./share/ShareBar";
 
 type Choice = "a" | "b";
 type Phase = "loading" | "voting" | "sent" | "empty" | "error";
@@ -31,6 +32,7 @@ export function VoteScreen({ slug }: { slug: string }) {
   const base = `/t/${encodeURIComponent(slug)}`;
 
   const [matchup, setMatchup] = useState<Matchup | null>(null);
+  const [lastMatchupId, setLastMatchupId] = useState<string | null>(null);
   const [remaining, setRemaining] = useState(0);
   const [nextOpensAt, setNextOpensAt] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
@@ -55,6 +57,7 @@ export function VoteScreen({ slug }: { slug: string }) {
 
   const applyNext = useCallback((r: NextMatchup) => {
     setMatchup(r.matchup);
+    if (r.matchup) setLastMatchupId(r.matchup.id);
     setRemaining(r.remaining);
     setNextOpensAt(r.nextOpensAt ?? null);
     setPicked(null);
@@ -270,6 +273,15 @@ export function VoteScreen({ slug }: { slug: string }) {
               </Link>
             </section>
           )}
+          {status !== "nominations" && status !== "complete" ? (
+            <ShareBar
+              matchupId={lastMatchupId ?? undefined}
+              url={`${base}/vote`}
+              title="Best of CLT"
+              text="I just voted in the Best of CLT pizza bracket. Your turn."
+              heading="Share your picks. Get your friends voting."
+            />
+          ) : null}
         </div>
       </Shell>
     );
@@ -351,6 +363,13 @@ export function VoteScreen({ slug }: { slug: string }) {
             </p>
           )}
         </div>
+
+        <ShareBar
+          matchupId={matchup.id}
+          url={`${base}/vote`}
+          title="Best of CLT"
+          text={`${matchup.a.displayName} or ${matchup.b.displayName}? Vote in the Best of CLT pizza bracket.`}
+        />
 
         <p className="text-center text-sm text-muted">
           <a
