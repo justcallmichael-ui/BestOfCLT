@@ -1,7 +1,7 @@
 /** Upvotes each person gets during nominations. */
 export const VOTES_PER_VOTER = 5;
 
-const name = process.env.NEXT_PUBLIC_BRAND_NAME ?? "Best of CLT";
+const name = process.env.NEXT_PUBLIC_BRAND_NAME ?? "CLT Best Of";
 const presentedBy = process.env.NEXT_PUBLIC_PRESENTED_BY ?? "CLTBeat";
 const igHandle = process.env.NEXT_PUBLIC_IG_HANDLE ?? "cltbeat";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";

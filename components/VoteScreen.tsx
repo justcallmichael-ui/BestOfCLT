@@ -244,8 +244,8 @@ export function VoteScreen({ slug }: { slug: string }) {
               <ShareBar
                 matchupId={lastMatchupId ?? undefined}
                 url={`${base}/vote`}
-                title="Best of CLT"
-                text="I just voted in the Best of CLT pizza bracket. Your turn."
+                title="CLT Best Of"
+                text="I just voted in the CLT Best Of pizza bracket. Your turn."
                 heading="Share your picks"
                 bare
               />
@@ -379,8 +379,8 @@ export function VoteScreen({ slug }: { slug: string }) {
         <ShareBar
           matchupId={matchup.id}
           url={`${base}/vote`}
-          title="Best of CLT"
-          text={`${matchup.a.displayName} or ${matchup.b.displayName}? Vote in the Best of CLT pizza bracket.`}
+          title="CLT Best Of"
+          text={`${matchup.a.displayName} or ${matchup.b.displayName}? Vote in the CLT Best Of pizza bracket.`}
         />
 
         <p className="text-center text-sm text-muted">

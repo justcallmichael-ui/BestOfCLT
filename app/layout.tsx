@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 className="display flex min-h-12 items-center gap-2 text-2xl text-chalk"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.png" alt={brand.name} width={44} height={40} className="h-10 w-auto" />
+                <img src="/logo.png" alt={brand.name} width={44} height={39} className="h-10 w-auto" />
               </Link>
             </div>
           </header>
