@@ -459,7 +459,7 @@ function VoteCard({
 
       <span className="block">
         {percent !== null ? (
-          <span className="display mb-2 block text-6xl text-accent" aria-label={`${percent} percent`}>
+          <span className={`display mb-2 block text-6xl ${state === "picked" ? "text-pick" : "text-accent"}`} aria-label={`${percent} percent`}>
             {percent}%
           </span>
         ) : waiting && state === "picked" ? (
