@@ -108,8 +108,26 @@ body {
   color: var(--color-faint);
 }
 
-/* Vote cards */
-.vote-card {
+/* Vote card: one card, two halves, swipe the whole card */
+.swipe-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
+  border: 3px solid var(--color-line);
+  border-radius: 1.25rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.22s ease;
+  will-change: transform;
+}
+.swipe-card[data-dragging="true"] {
+  transition: none;
+}
+.vote-half {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -118,22 +136,19 @@ body {
   width: 100%;
   padding: 1rem 0.85rem;
   text-align: left;
-  background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
-  border: 3px solid var(--color-line);
-  border-radius: 1.1rem;
+  background: transparent;
   color: var(--color-chalk);
   cursor: pointer;
-  touch-action: pan-y;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: transform 0.22s ease, opacity 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-  will-change: transform;
+  transition: background 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
 }
-.vote-card[data-dragging="true"] {
-  transition: none;
+.vote-half + .vote-half {
+  border-left: 3px solid var(--color-line);
 }
-.vote-card:disabled {
+.vote-half:disabled {
   cursor: default;
 }
 

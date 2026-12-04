@@ -17,7 +17,7 @@ type Phase = "loading" | "voting" | "sent" | "empty" | "error";
 type Matchup = NonNullable<NextMatchup["matchup"]>;
 type Entrant = Matchup["a"];
 
-const THRESHOLD = 80;
+const THRESHOLD = 55;
 const MAX_DRAG = 170;
 const SPLIT_MS = 1600;
 
@@ -168,7 +168,7 @@ export function VoteScreen({ slug }: { slug: string }) {
     const dx = e.clientX - g.x;
     const dy = e.clientY - g.y;
     if (!g.captured) {
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 0.8) {
         g.captured = true;
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -177,7 +177,7 @@ export function VoteScreen({ slug }: { slug: string }) {
         }
         setDragging(true);
       } else {
-        if (Math.abs(dy) > 10) gesture.current = null;
+        if (Math.abs(dy) > 32) gesture.current = null;
         return;
       }
     }
@@ -295,6 +295,7 @@ export function VoteScreen({ slug }: { slug: string }) {
   const total = split ? split.a + split.b : 0;
   const progress = Math.min(1, Math.abs(drag) / THRESHOLD);
   const leaning: Choice | null = drag < -4 ? "a" : drag > 4 ? "b" : null;
+  const state0: "idle" | "lean" | "picked" = picked ? "picked" : leaning ? "lean" : "idle";
 
   return (
     <Shell>
@@ -308,22 +309,23 @@ export function VoteScreen({ slug }: { slug: string }) {
 
         <div
           className="relative"
-          style={{ touchAction: "pan-y" }}
+          style={{ touchAction: "none" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
           onClickCapture={onClickCapture}
         >
-          <div className="grid grid-cols-2 gap-3">
+          <div
+            className="swipe-card"
+            data-dragging={dragging}
+            style={{ transform: cardTransform(state0, drag, progress) }}
+          >
             <VoteCard
               side="a"
               entrant={matchup.a}
               state={cardState("a", picked, leaning)}
               progress={leaning === "a" ? progress : 0}
-              drag={leaning === "a" ? drag : leaning === "b" ? drag : 0}
-              leaning={leaning}
-              dragging={dragging}
               disabled={phase !== "voting"}
               pct={split ? pct(split.a, total) : null}
               waiting={phase === "sent" && !split}
@@ -334,21 +336,26 @@ export function VoteScreen({ slug }: { slug: string }) {
               entrant={matchup.b}
               state={cardState("b", picked, leaning)}
               progress={leaning === "b" ? progress : 0}
-              drag={leaning === "b" ? drag : leaning === "a" ? drag : 0}
-              leaning={leaning}
-              dragging={dragging}
               disabled={phase !== "voting"}
               pct={split ? pct(split.b, total) : null}
               waiting={phase === "sent" && !split}
               onPick={() => void castVote("b")}
             />
+            <span
+              aria-hidden="true"
+              className="display pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink bg-accent text-xl text-accent-ink"
+            >
+              VS
+            </span>
           </div>
-          <span
-            aria-hidden="true"
-            className="display pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink bg-accent text-xl text-accent-ink"
-          >
-            VS
-          </span>
+          <p aria-hidden="true" className="mt-3 flex items-start justify-between gap-4 text-sm font-extrabold uppercase tracking-wide">
+            <span className="flex max-w-[48%] items-center gap-1">
+              <Arrow dir="left" /> <span className="break-words">{matchup.a.displayName}</span>
+            </span>
+            <span className="flex max-w-[48%] items-center justify-end gap-1 text-right">
+              <span className="break-words">{matchup.b.displayName}</span> <Arrow dir="right" />
+            </span>
+          </p>
         </div>
 
         <Countdown to={matchup.closesAt} label="This game closes in" doneText="This game is closing" />
@@ -409,14 +416,17 @@ function Arrow({ dir }: { dir: "left" | "right" }) {
   );
 }
 
+function cardTransform(state: "idle" | "lean" | "picked", drag: number, progress: number): string {
+  if (state === "lean") return `translateX(${drag * 0.9}px) rotate(${drag / 18}deg) scale(${1 + 0.03 * progress})`;
+  if (state === "picked") return "scale(1.02)";
+  return "none";
+}
+
 function VoteCard({
   side,
   entrant,
   state,
   progress,
-  drag,
-  leaning,
-  dragging,
   disabled,
   pct: percent,
   waiting,
@@ -426,44 +436,26 @@ function VoteCard({
   entrant: Entrant;
   state: "idle" | "lean" | "picked" | "lost" | "dim";
   progress: number;
-  drag: number;
-  leaning: Choice | null;
-  dragging: boolean;
   disabled: boolean;
   pct: number | null;
   waiting: boolean;
   onPick: () => void;
 }) {
-  let transform = "none";
-  let opacity = 1;
-  if (state === "lean") {
-    transform = `translateX(${drag * 0.3}px) rotate(${drag / 22}deg) scale(${1 + 0.05 * progress})`;
-  } else if (state === "dim" && leaning) {
-    transform = `scale(${1 - 0.04 * Math.min(1, Math.abs(drag) / THRESHOLD)})`;
-    opacity = 1 - 0.4 * Math.min(1, Math.abs(drag) / THRESHOLD);
-  } else if (state === "picked") {
-    transform = "scale(1.03)";
-  } else if (state === "lost") {
-    transform = "scale(0.96)";
-    opacity = 0.55;
-  }
   const highlighted = state === "lean" || state === "picked";
+  const tint = state === "picked" ? 26 : Math.round(8 + 18 * progress);
   const label = `Vote for ${entrant.displayName}${isNoIg(entrant.igHandle) ? "" : `, ${atHandle(entrant.igHandle)}`}${entrant.seed ? `, seed ${entrant.seed}` : ""}`;
 
   return (
     <button
       type="button"
-      data-dragging={dragging}
       disabled={disabled}
       aria-label={label}
       onClick={onPick}
-      className="vote-card"
+      className="vote-half"
       style={{
-        transform,
-        opacity,
-        borderColor: highlighted ? "var(--color-pick)" : undefined,
-        boxShadow: highlighted ? `0 0 0 ${2 + 4 * (state === "picked" ? 1 : progress)}px color-mix(in srgb, var(--color-pick) 35%, transparent)` : undefined,
-        zIndex: highlighted ? 5 : 1,
+        background: highlighted ? `color-mix(in srgb, var(--color-pick) ${tint}%, transparent)` : undefined,
+        boxShadow: highlighted ? "inset 0 0 0 4px var(--color-pick)" : undefined,
+        opacity: state === "lost" ? 0.5 : state === "dim" ? 0.6 : 1,
       }}
     >
       <span className="flex items-start justify-between">
