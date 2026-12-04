@@ -65,7 +65,7 @@ export function ShareBar({
     if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
       void copyText(caption());
       try {
-        await navigator.share({ files: [file], title, text, url: href });
+        await navigator.share({ files: [file] });
         setMsg(linkSteps);
         return;
       } catch (e) {
@@ -81,6 +81,24 @@ export function ShareBar({
     }
     // No share sheet here (a computer): show the choices.
     setFallback(true);
+  }
+
+  async function onStory() {
+    setMsg(null);
+    const file = fileRef.current;
+    void copyText(link());
+    if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        setMsg("Link copied. In your story tap the sticker button, pick Link, and paste it.");
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    await onSave();
+    setMsg("Picture saved and link copied. Open Instagram, start a story, add the picture, then add the link sticker.");
+    window.location.href = "instagram://story-camera";
   }
 
   async function onSave() {
@@ -118,6 +136,11 @@ export function ShareBar({
         <button type="button" onClick={() => void onShare()} disabled={busy} className="btn btn-primary w-full !py-4 text-xl">
           Share
         </button>
+        {matchupId ? (
+          <button type="button" onClick={() => void onStory()} disabled={busy} className="btn btn-ghost w-full">
+            Post to Instagram story
+          </button>
+        ) : null}
         {fallback ? (
           <>
             <a
