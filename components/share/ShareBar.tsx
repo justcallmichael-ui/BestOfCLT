@@ -132,15 +132,33 @@ export function ShareBar({
   return (
     <section className={bare ? "flex flex-col gap-3" : "panel flex flex-col gap-3 p-4"} aria-label={heading}>
       {bare ? null : <h2 className="display text-2xl">{heading}</h2>}
+      {matchupId ? (
+        <div className="flex items-center gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/api/og/matchup?id=${encodeURIComponent(matchupId)}`}
+            alt="Story graphic for this matchup"
+            width={90}
+            height={160}
+            className="h-40 w-[90px] shrink-0 rounded-xl border-2 border-line object-cover"
+          />
+          <p className="text-sm font-semibold">This picture is made for your story. Tap the button and pick Instagram.</p>
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => void onShare()} disabled={busy} className="btn btn-primary w-full !py-4 text-xl">
-          Share
-        </button>
         {matchupId ? (
-          <button type="button" onClick={() => void onStory()} disabled={busy} className="btn btn-ghost w-full">
-            Post to Instagram story
+          <button type="button" onClick={() => void onStory()} disabled={busy} className="btn btn-primary w-full !py-4 text-xl">
+            Share to your story
           </button>
         ) : null}
+        <button
+          type="button"
+          onClick={() => void onShare()}
+          disabled={busy}
+          className={matchupId ? "btn btn-ghost w-full" : "btn btn-primary w-full !py-4 text-xl"}
+        >
+          {matchupId ? "Share somewhere else" : "Share"}
+        </button>
         {fallback ? (
           <>
             <a
