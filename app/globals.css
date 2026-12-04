@@ -8,6 +8,7 @@
   --color-chalk: #161412;
   --color-muted: #5b554d;
   --color-accent: #f82d26;
+  --color-pick: #16a34a;
   --color-accent-ink: #161412;
   --color-accent-hover: color-mix(in srgb, var(--color-accent), white 18%);
   --color-faint: color-mix(in srgb, var(--color-muted), var(--color-ink) 30%);

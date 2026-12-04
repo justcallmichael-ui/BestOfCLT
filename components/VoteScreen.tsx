@@ -437,8 +437,8 @@ function VoteCard({
       style={{
         transform,
         opacity,
-        borderColor: highlighted ? "var(--color-accent)" : undefined,
-        boxShadow: highlighted ? `0 0 0 ${2 + 4 * (state === "picked" ? 1 : progress)}px color-mix(in srgb, var(--color-accent) 35%, transparent)` : undefined,
+        borderColor: highlighted ? "var(--color-pick)" : undefined,
+        boxShadow: highlighted ? `0 0 0 ${2 + 4 * (state === "picked" ? 1 : progress)}px color-mix(in srgb, var(--color-pick) 35%, transparent)` : undefined,
         zIndex: highlighted ? 5 : 1,
       }}
     >
@@ -450,7 +450,7 @@ function VoteCard({
         )}
         <span
           aria-hidden="true"
-          className="display rounded-md bg-accent px-2 py-1 text-base text-accent-ink"
+          className="display rounded-md bg-pick px-2 py-1 text-base text-white"
           style={{ opacity: state === "picked" ? 1 : progress }}
         >
           Pick
