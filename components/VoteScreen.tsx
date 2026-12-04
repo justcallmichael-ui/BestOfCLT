@@ -237,6 +237,20 @@ export function VoteScreen({ slug }: { slug: string }) {
     return (
       <Shell>
         <div className="flex flex-col gap-5">
+          {status !== "nominations" && status !== "complete" ? (
+            <section className="panel flex flex-col gap-3 p-5">
+              <h1 className="display text-4xl">Thanks for voting!</h1>
+              <p className="text-lg text-muted">Want to share this? The more people vote, the better the bracket gets.</p>
+              <ShareBar
+                matchupId={lastMatchupId ?? undefined}
+                url={`${base}/vote`}
+                title="Best of CLT"
+                text="I just voted in the Best of CLT pizza bracket. Your turn."
+                heading="Share your picks"
+                bare
+              />
+            </section>
+          ) : null}
           {status === "nominations" ? (
             <section className="panel flex flex-col gap-4 p-5">
               <h1 className="display text-4xl">Voting has not started</h1>
@@ -255,7 +269,7 @@ export function VoteScreen({ slug }: { slug: string }) {
             </section>
           ) : (
             <section className="panel flex flex-col gap-5 p-5">
-              <h1 className="display text-4xl">You&apos;re all caught up</h1>
+              <h2 className="display text-3xl">You&apos;re all caught up</h2>
               {nextOpensAt ? (
                 <>
                   <p className="text-lg text-muted">
@@ -273,15 +287,6 @@ export function VoteScreen({ slug }: { slug: string }) {
               </Link>
             </section>
           )}
-          {status !== "nominations" && status !== "complete" ? (
-            <ShareBar
-              matchupId={lastMatchupId ?? undefined}
-              url={`${base}/vote`}
-              title="Best of CLT"
-              text="I just voted in the Best of CLT pizza bracket. Your turn."
-              heading="Share your picks. Get your friends voting."
-            />
-          ) : null}
         </div>
       </Shell>
     );

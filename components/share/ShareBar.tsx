@@ -14,12 +14,15 @@ export function ShareBar({
   title,
   text,
   heading = "Know someone who should vote?",
+  bare = false,
 }: {
   matchupId?: string;
   url: string;
   title: string;
   text: string;
   heading?: string;
+  /** Inside another panel: no box and no heading of its own. */
+  bare?: boolean;
 }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -87,8 +90,8 @@ export function ShareBar({
   }
 
   return (
-    <section className="panel flex flex-col gap-3 p-4" aria-label="Share">
-      <h2 className="display text-2xl">{heading}</h2>
+    <section className={bare ? "flex flex-col gap-3" : "panel flex flex-col gap-3 p-4"} aria-label={heading}>
+      {bare ? null : <h2 className="display text-2xl">{heading}</h2>}
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => void onShare()} disabled={busy} className="btn btn-primary">
           {busy ? "Getting it ready..." : matchupId ? "Share to story or anywhere" : "Share"}
