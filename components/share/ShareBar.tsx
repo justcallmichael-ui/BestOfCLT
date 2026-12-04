@@ -47,13 +47,14 @@ export function ShareBar({
   const link = () => new URL(url, window.location.origin).toString();
   const fbHref = (() => {
     try {
-      return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(new URL(url, "https://cltbestof.com").toString())}`;
+      return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(new URL(url, "https://cltbestof.com").toString())}&quote=${encodeURIComponent(text)}`;
     } catch {
       return "https://www.facebook.com/";
     }
   })();
 
-  const linkSteps = "Link copied. In an Instagram story tap the sticker button, pick Link, and paste it.";
+  const linkSteps = "Caption and link copied. Paste the caption in your post. For an Instagram story, add the link as a sticker.";
+  const caption = () => `${text} ${link()}`;
 
   async function onShare() {
     if (busy) return;
@@ -62,7 +63,7 @@ export function ShareBar({
     const file = fileRef.current;
     // Straight to the phone's share sheet: Instagram, Facebook, Messages and the rest are listed there.
     if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-      void copyText(href);
+      void copyText(caption());
       try {
         await navigator.share({ files: [file], title, text, url: href });
         setMsg(linkSteps);
@@ -119,7 +120,16 @@ export function ShareBar({
         </button>
         {fallback ? (
           <>
-            <a href={fbHref} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+            <a
+              href={fbHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                void copyText(caption());
+                setMsg("Caption copied. Paste it into your Facebook post.");
+              }}
+              className="btn btn-ghost"
+            >
               Facebook
             </a>
             {matchupId ? (
