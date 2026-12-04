@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copyText } from "./CopyButton";
 
 /**
@@ -26,6 +26,24 @@ export function ShareBar({
 }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const fileRef = useRef<File | null>(null);
+
+  // Get the picture ready ahead of time so the share sheet opens the instant they tap.
+  useEffect(() => {
+    fileRef.current = null;
+    if (!matchupId) return;
+    let alive = true;
+    fetch(`/api/og/matchup?id=${encodeURIComponent(matchupId)}`)
+      .then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then((b) => {
+        if (alive) fileRef.current = new File([b], "best-of-clt-matchup.png", { type: "image/png" });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [matchupId]);
   const link = () => new URL(url, window.location.origin).toString();
   const fbHref = (() => {
     try {
@@ -39,47 +57,50 @@ export function ShareBar({
 
   async function onShare() {
     if (busy) return;
-    setBusy(true);
     setMsg(null);
     const href = link();
+    const file = fileRef.current;
+    // Straight to the phone's share sheet: Instagram, Facebook, Messages and the rest are listed there.
+    if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+      void copyText(href);
+      try {
+        await navigator.share({ files: [file], title, text, url: href });
+        setMsg(linkSteps);
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    } else if (!matchupId && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, text, url: href });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    // No share sheet here (a computer): show the choices.
+    setFallback(true);
+  }
+
+  async function onSave() {
+    setBusy(true);
     try {
-      if (matchupId) {
-        // Copy first, while the tap still counts. Instagram needs the link added by hand as a sticker.
-        const copied = await copyText(href);
-        const steps = copied ? linkSteps : "In an Instagram story tap the sticker button, pick Link, and add the page link.";
+      let file = fileRef.current;
+      if (!file && matchupId) {
         const res = await fetch(`/api/og/matchup?id=${encodeURIComponent(matchupId)}`);
         if (!res.ok) throw new Error("graphic");
-        const blob = await res.blob();
-        const file = new File([blob], "best-of-clt-matchup.png", { type: "image/png" });
-        if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title, text, url: href });
-            setMsg(steps);
-            return;
-          } catch (e) {
-            if (e instanceof DOMException && e.name === "AbortError") return;
-          }
-        }
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = file.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setMsg(`Saved. Open Instagram, start a story and add this picture. ${steps}`);
-        return;
+        file = new File([await res.blob()], "best-of-clt-matchup.png", { type: "image/png" });
       }
-      if (typeof navigator.share === "function") {
-        try {
-          await navigator.share({ title, text, url: href });
-          return;
-        } catch (e) {
-          if (e instanceof DOMException && e.name === "AbortError") return;
-        }
-      }
-      setMsg((await copyText(href)) ? "Link copied. Paste it anywhere to share." : "Could not copy the link. Press and hold the page address to copy it.");
+      if (!file) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setMsg("Picture saved. Post it to your story or feed.");
     } catch {
-      setMsg("Could not get it ready. Try again.");
+      setMsg("Could not get the picture. Try again.");
     } finally {
       setBusy(false);
     }
@@ -94,17 +115,26 @@ export function ShareBar({
       {bare ? null : <h2 className="display text-2xl">{heading}</h2>}
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => void onShare()} disabled={busy} className="btn btn-primary">
-          {busy ? "Getting it ready..." : matchupId ? "Share to story or anywhere" : "Share"}
+          Share
         </button>
-        <a href={fbHref} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-          Facebook
-        </a>
-        <button type="button" onClick={() => void onCopy()} className="btn btn-ghost">
-          Copy link
-        </button>
+        {fallback ? (
+          <>
+            <a href={fbHref} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+              Facebook
+            </a>
+            {matchupId ? (
+              <button type="button" onClick={() => void onSave()} disabled={busy} className="btn btn-ghost">
+                Save picture
+              </button>
+            ) : null}
+            <button type="button" onClick={() => void onCopy()} className="btn btn-ghost">
+              Copy link
+            </button>
+          </>
+        ) : null}
       </div>
       <p aria-live="polite" className="text-sm text-muted">
-        {msg ?? "Send this matchup to friends so they can vote too."}
+        {msg ?? "Tap Share, then pick where it goes."}
       </p>
     </section>
   );
