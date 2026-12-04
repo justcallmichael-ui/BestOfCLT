@@ -13,7 +13,7 @@ export function ShareBar({
   url,
   title,
   text,
-  heading = "Know someone who should vote?",
+  heading = "Share this",
   bare = false,
 }: {
   matchupId?: string;
@@ -114,7 +114,7 @@ export function ShareBar({
     <section className={bare ? "flex flex-col gap-3" : "panel flex flex-col gap-3 p-4"} aria-label={heading}>
       {bare ? null : <h2 className="display text-2xl">{heading}</h2>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => void onShare()} disabled={busy} className="btn btn-primary">
+        <button type="button" onClick={() => void onShare()} disabled={busy} className="btn btn-primary w-full !py-4 text-xl">
           Share
         </button>
         {fallback ? (
@@ -134,7 +134,7 @@ export function ShareBar({
         ) : null}
       </div>
       <p aria-live="polite" className="text-sm text-muted">
-        {msg ?? "Tap Share, then pick where it goes."}
+        {msg ?? "Tap Share, then your phone asks where to send it."}
       </p>
     </section>
   );
