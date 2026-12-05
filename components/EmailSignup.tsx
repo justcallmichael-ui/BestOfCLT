@@ -34,7 +34,7 @@ export function EmailSignup({ source, heading = `Get ${brand.presentedBy} in you
 
   if (state === "done") {
     return (
-      <section className="panel p-4">
+      <section className="panel p-4 text-center">
         <p className="display text-xl">You are on the list.</p>
         <p className="text-sm text-muted">Thanks. Watch your inbox for {brand.presentedBy}.</p>
       </section>
@@ -42,7 +42,7 @@ export function EmailSignup({ source, heading = `Get ${brand.presentedBy} in you
   }
 
   return (
-    <section className="panel flex flex-col gap-3 p-4">
+    <section className="panel flex flex-col gap-3 p-4 text-center">
       <h2 className="display text-xl">{heading}</h2>
       <form onSubmit={onSubmit} className="flex flex-wrap gap-2">
         <input

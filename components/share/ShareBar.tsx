@@ -139,7 +139,7 @@ export function ShareBar({
 
   return (
     <section className={bare ? "flex flex-col gap-3" : "panel flex flex-col gap-3 p-4"} aria-label={heading}>
-      {bare ? null : <h2 className="display text-2xl">{heading}</h2>}
+      {bare ? null : <h2 className="display text-center text-2xl">{heading}</h2>}
       {img ? (
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -192,7 +192,7 @@ export function ShareBar({
           </>
         ) : null}
       </div>
-      <p aria-live="polite" className="text-sm text-muted">
+      <p aria-live="polite" className="text-center text-sm text-muted">
         {msg ?? "Tap Share, then your phone asks where to send it."}
       </p>
     </section>
