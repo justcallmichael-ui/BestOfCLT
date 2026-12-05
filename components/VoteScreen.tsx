@@ -497,8 +497,8 @@ function VoteCard({
         <span className="mb-3 block">
           <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={72} />
         </span>
-        <span className="display block text-balance break-words text-3xl sm:text-4xl">{entrant.displayName}</span>
-        <span className="mt-1 block break-all text-base text-muted">{atHandle(entrant.igHandle)}</span>
+        <span className="display block text-[clamp(1rem,4.6vw,2rem)] leading-tight [overflow-wrap:anywhere]">{entrant.displayName}</span>
+        <span className="mt-1 block break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
         <span className="sr-only">{side === "a" ? "Left option" : "Right option"}</span>
       </span>
     </button>

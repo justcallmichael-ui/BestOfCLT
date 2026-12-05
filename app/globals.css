@@ -125,7 +125,7 @@ body {
 .swipe-card {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden;
   background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
   border: 3px solid var(--color-line);
@@ -147,6 +147,7 @@ body {
   justify-content: space-between;
   min-height: 21rem;
   width: 100%;
+  min-width: 0;
   padding: 1rem 0.85rem;
   text-align: left;
   background: transparent;
