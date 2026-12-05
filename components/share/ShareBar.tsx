@@ -27,6 +27,7 @@ export function ShareBar({
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fallback, setFallback] = useState(false);
+  const [showPic, setShowPic] = useState(false);
   const fileRef = useRef<File | null>(null);
 
   // Get the picture ready ahead of time so the share sheet opens the instant they tap.
@@ -184,6 +185,34 @@ export function ShareBar({
           </>
         ) : null}
       </div>
+      {matchupId ? (
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setShowPic((v) => !v);
+              void copyText(caption());
+            }}
+            className="text-left text-sm font-bold text-accent underline"
+          >
+            {showPic ? "Hide the picture" : "Instagram did not open? Save the picture and post it yourself"}
+          </button>
+          {showPic ? (
+            <div className="flex flex-col gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/api/og/matchup?id=${encodeURIComponent(matchupId)}`}
+                alt="Story graphic. Press and hold to save."
+                className="mx-auto w-full max-w-[260px] rounded-xl border-2 border-line"
+              />
+              <p className="text-sm">
+                Press and hold the picture, then tap Save to Photos (iPhone) or Download image (Android). Open Instagram, start a
+                story and pick it from your photos. The caption and link are copied. Add the link with the sticker button.
+              </p>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <p aria-live="polite" className="text-sm text-muted">
         {msg ?? "Tap Share, then your phone asks where to send it."}
       </p>
