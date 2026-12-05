@@ -183,7 +183,7 @@ export function NominatePanel({ slug, embedded = false }: { slug: string; embedd
   }
 
   return (
-    <div className={embedded ? "w-full" : "mx-auto w-full max-w-xl px-4 py-6"}>
+    <div className={embedded ? "w-full" : "mx-auto w-full max-w-2xl px-4 py-6"}>
       {embedded ? null : (
         <>
           <h1 className="display text-4xl">Nominate</h1>

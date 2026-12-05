@@ -27,7 +27,7 @@ export function TournamentHome({ slug }: { slug: string }) {
   const base = `/t/${encodeURIComponent(slug)}`;
 
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-6">
+    <div className="mx-auto w-full max-w-2xl px-4 py-6">
       {error ? (
         <ErrorBlock message={error} />
       ) : !data ? (

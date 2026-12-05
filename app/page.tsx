@@ -30,7 +30,7 @@ export default async function Home() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col items-start gap-5 px-4 py-16">
+    <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-5 px-4 py-16">
       <p className="display text-lg text-accent">Coming soon</p>
       <h1 className="display text-5xl">No tournament is live yet</h1>
       <p className="text-lg text-muted">

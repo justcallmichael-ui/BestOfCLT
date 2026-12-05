@@ -22,6 +22,18 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Bigger on computers: everything is sized in rem, so this scales the whole site. */
+@media (min-width: 1024px) {
+  html {
+    font-size: 19px;
+  }
+}
+@media (min-width: 1500px) {
+  html {
+    font-size: 22px;
+  }
+}
+
 body {
   background: var(--color-ink);
   color: var(--color-chalk);

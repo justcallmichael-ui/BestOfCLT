@@ -38,7 +38,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     ["Ties.", "If a matchup ends tied, the better seed advances."],
   ];
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-6">
+    <div className="mx-auto w-full max-w-2xl px-4 py-6">
       <div className="flex flex-col gap-6">
         <h1 className="display text-5xl sm:text-6xl">How it works</h1>
 
