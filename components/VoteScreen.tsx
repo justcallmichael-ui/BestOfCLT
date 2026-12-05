@@ -348,14 +348,20 @@ export function VoteScreen({ slug }: { slug: string }) {
               VS
             </span>
           </div>
-          <p aria-hidden="true" className="mt-3 flex items-start justify-between gap-4 text-sm font-extrabold uppercase tracking-wide">
-            <span className="flex max-w-[48%] items-center gap-1">
-              <Arrow dir="left" /> <span className="break-words">{matchup.a.displayName}</span>
-            </span>
-            <span className="flex max-w-[48%] items-center justify-end gap-1 text-right">
-              <span className="break-words">{matchup.b.displayName}</span> <Arrow dir="right" />
-            </span>
-          </p>
+          <div aria-hidden="true" className="mt-3 grid grid-cols-2 gap-3">
+            <div className="flex min-w-0 flex-col rounded-2xl bg-accent px-3 py-2 text-white">
+              <span className="flex items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
+                <Arrow dir="left" /> Swipe left
+              </span>
+              <span className="display break-words text-base leading-tight [overflow-wrap:anywhere]">for {matchup.a.displayName}</span>
+            </div>
+            <div className="flex min-w-0 flex-col items-end rounded-2xl bg-accent px-3 py-2 text-right text-white">
+              <span className="flex items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
+                Swipe right <Arrow dir="right" />
+              </span>
+              <span className="display break-words text-base leading-tight [overflow-wrap:anywhere]">for {matchup.b.displayName}</span>
+            </div>
+          </div>
         </div>
 
         <Countdown to={matchup.closesAt} label="This game closes in" doneText="This game is closing" />
@@ -371,7 +377,7 @@ export function VoteScreen({ slug }: { slug: string }) {
             </p>
           ) : (
             <p className="flex items-center justify-center gap-3 py-3 text-base text-muted">
-              <Arrow dir="left" /> Swipe toward your pick, or tap it <Arrow dir="right" />
+              <Arrow dir="left" /> Swipe the card, or tap a side <Arrow dir="right" />
             </p>
           )}
         </div>
@@ -471,7 +477,7 @@ function VoteCard({
     >
       <span className="flex items-start justify-between">
         {entrant.seed ? (
-          <span className="display rounded-md bg-ink px-2 py-1 text-lg text-accent">#{entrant.seed} seed</span>
+          <span className="display rounded-md bg-ink px-2 py-1 text-xl text-accent">#{entrant.seed} seed</span>
         ) : (
           <span />
         )}
