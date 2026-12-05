@@ -321,7 +321,7 @@ export function VoteScreen({ slug }: { slug: string }) {
           onPointerCancel={onPointerCancel}
           onClickCapture={onClickCapture}
         >
-          <div aria-hidden="true" className="mb-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-2 text-white">
+          <div aria-hidden="true" className="mb-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-1.5 text-white">
             <span className="display min-w-0 text-base leading-tight [overflow-wrap:anywhere]">{matchup[topSide].displayName}</span>
             <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
               <Arrow dir="left" /> Swipe left
@@ -352,7 +352,7 @@ export function VoteScreen({ slug }: { slug: string }) {
               VS
             </span>
           </div>
-          <div aria-hidden="true" className="mt-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-2 text-white">
+          <div aria-hidden="true" className="mt-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-1.5 text-white">
             <span className="display min-w-0 text-base leading-tight [overflow-wrap:anywhere]">{matchup[bottomSide].displayName}</span>
             <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
               Swipe right <Arrow dir="right" />
@@ -477,30 +477,34 @@ function VoteCard({
       }}
     >
       <span className="flex w-full min-w-0 items-center gap-3">
-        <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={64} />
+        <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={60} />
         <span className="block min-w-0 flex-1">
-          <span className="display block text-[clamp(1.05rem,5vw,1.9rem)] leading-tight [overflow-wrap:anywhere]">{entrant.displayName}</span>
-          <span className="mt-1 block break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
-        </span>
-        <span className="flex shrink-0 flex-col items-end gap-1">
-          {percent !== null ? (
-            <span className={`display text-4xl ${state === "picked" ? "text-pick" : "text-accent"}`} aria-label={`${percent} percent`}>
-              {percent}%
-            </span>
-          ) : waiting && state === "picked" ? (
-            <span className="display text-2xl text-muted" aria-hidden="true">...</span>
-          ) : null}
-          {entrant.seed ? (
-            <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-1 text-lg text-accent">#{entrant.seed} seed</span>
-          ) : null}
-          <span
-            aria-hidden="true"
-            className="display rounded-md bg-pick px-2 py-1 text-base text-white"
-            style={{ opacity: state === "picked" ? 1 : progress }}
-          >
-            Pick
+          <span className="display block text-[clamp(1.05rem,5vw,1.8rem)] leading-tight [overflow-wrap:break-word]">{entrant.displayName}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            {entrant.seed ? (
+              <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-base text-accent">#{entrant.seed} seed</span>
+            ) : null}
+            <span className="min-w-0 break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
           </span>
         </span>
+        {percent !== null || (waiting && state === "picked") || state === "picked" || progress > 0 ? (
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            {percent !== null ? (
+              <span className={`display text-4xl ${state === "picked" ? "text-pick" : "text-accent"}`} aria-label={`${percent} percent`}>
+                {percent}%
+              </span>
+            ) : waiting && state === "picked" ? (
+              <span className="display text-2xl text-muted" aria-hidden="true">...</span>
+            ) : null}
+            <span
+              aria-hidden="true"
+              className="display rounded-md bg-pick px-2 py-1 text-base text-white"
+              style={{ opacity: state === "picked" ? 1 : progress }}
+            >
+              Pick
+            </span>
+          </span>
+        ) : null}
         <span className="sr-only">{side === "a" ? "First option" : "Second option"}</span>
       </span>
     </button>
