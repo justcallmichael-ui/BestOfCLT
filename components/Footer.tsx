@@ -8,6 +8,10 @@ export function Footer() {
         <a href={brand.igUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
           Follow {brand.presentedBy} for updates
         </a>
+        <a href={brand.realtorUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+          Buying or selling in Charlotte? Talk to Cookie
+        </a>
+        <p className="text-center text-xs text-muted">Michael Cook, ProStead Realty</p>
       </div>
     </footer>
   );

@@ -14,6 +14,8 @@ export const brand = {
   presentedBy,
   igHandle,
   siteUrl,
+  /** Where the real estate button goes. Set NEXT_PUBLIC_REALTOR_URL to change it. */
+  realtorUrl: process.env.NEXT_PUBLIC_REALTOR_URL ?? `https://www.instagram.com/${igHandle}/`,
   igUrl: `https://www.instagram.com/${igHandle}/`,
 };
 
