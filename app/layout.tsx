@@ -9,7 +9,7 @@ const description = `Vote head to head for the best local spots in Charlotte. Pr
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
-  icons: { icon: "/logo.png", apple: "/logo.png" },
+  icons: { icon: "/logo.png?v=2", apple: "/logo.png?v=2" },
   title: {
     default: `${brand.name}: the Charlotte bracket`,
     template: `%s | ${brand.name}`,
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 className="display flex min-h-12 items-center gap-2 text-2xl text-chalk"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.png" alt={brand.name} width={58} height={56} className="h-14 w-auto" />
+                <img src="/logo.png?v=2" alt={brand.name} width={58} height={56} className="h-14 w-auto" />
               </Link>
             </div>
           </header>

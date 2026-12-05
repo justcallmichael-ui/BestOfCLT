@@ -4,6 +4,6 @@ const bytes = Buffer.from(LOGO_PNG_BASE64, "base64");
 
 export function GET() {
   return new Response(new Uint8Array(bytes), {
-    headers: { "content-type": "image/png", "cache-control": "public, max-age=86400, s-maxage=86400" },
+    headers: { "content-type": "image/png", "cache-control": "public, max-age=3600, s-maxage=3600" },
   });
 }
