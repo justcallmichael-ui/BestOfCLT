@@ -322,7 +322,7 @@ export function VoteScreen({ slug }: { slug: string }) {
           onClickCapture={onClickCapture}
         >
           <div aria-hidden="true" className="mb-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-1.5 text-white">
-            <span className="display min-w-0 text-base leading-tight [overflow-wrap:anywhere]">{matchup[topSide].displayName}</span>
+            <span className="display min-w-0 truncate text-base leading-tight">{matchup[topSide].displayName}</span>
             <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
               <Arrow dir="left" /> Swipe left
             </span>
@@ -353,7 +353,7 @@ export function VoteScreen({ slug }: { slug: string }) {
             </span>
           </div>
           <div aria-hidden="true" className="mt-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-1.5 text-white">
-            <span className="display min-w-0 text-base leading-tight [overflow-wrap:anywhere]">{matchup[bottomSide].displayName}</span>
+            <span className="display min-w-0 truncate text-base leading-tight">{matchup[bottomSide].displayName}</span>
             <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
               Swipe right <Arrow dir="right" />
             </span>
@@ -421,6 +421,11 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto w-full max-w-2xl px-4 py-5">{children}</div>;
 }
 
+function nameFontSize(name: string): string {
+  const longest = Math.max(4, ...name.split(/\s+/).map((w) => w.length));
+  return `min(clamp(1.05rem, 5vw, 1.8rem), calc((100vw - 10.5rem) / ${(longest * 0.66).toFixed(2)}))`;
+}
+
 function topSideOf(m: { a: Entrant; b: Entrant } | null): Choice {
   if (!m) return "a";
   return (m.a.seed ?? 999) <= (m.b.seed ?? 999) ? "a" : "b";
@@ -479,7 +484,7 @@ function VoteCard({
       <span className="flex w-full min-w-0 items-center gap-3">
         <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={60} />
         <span className="block min-w-0 flex-1">
-          <span className="display block text-[clamp(1.05rem,5vw,1.8rem)] leading-tight [overflow-wrap:break-word]">{entrant.displayName}</span>
+          <span className="display block leading-tight [overflow-wrap:normal] [word-break:normal]" style={{ fontSize: nameFontSize(entrant.displayName) }}>{entrant.displayName}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             {entrant.seed ? (
               <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-base text-accent">#{entrant.seed} seed</span>
