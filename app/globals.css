@@ -125,7 +125,7 @@ body {
 .swipe-card {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
   border: 3px solid var(--color-line);
@@ -144,8 +144,8 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: min(21rem, 38svh);
+  justify-content: center;
+  min-height: 8.5rem;
   width: 100%;
   min-width: 0;
   padding: 1rem 0.85rem;
@@ -160,7 +160,7 @@ body {
   transition: background 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
 }
 .vote-half + .vote-half {
-  border-left: 3px solid var(--color-line);
+  border-top: 3px solid var(--color-line);
 }
 .vote-half:disabled {
   cursor: default;

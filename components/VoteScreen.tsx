@@ -148,12 +148,14 @@ export function VoteScreen({ slug }: { slug: string }) {
   useEffect(() => {
     if (phase !== "voting") return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") void castVote("a");
-      else if (e.key === "ArrowRight") void castVote("b");
+      const top = topSideOf(matchup);
+      const bottom: Choice = top === "a" ? "b" : "a";
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") void castVote(top);
+      else if (e.key === "ArrowDown" || e.key === "ArrowRight") void castVote(bottom);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, castVote]);
+  }, [phase, castVote, matchup]);
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (phase !== "voting") return;
@@ -168,7 +170,7 @@ export function VoteScreen({ slug }: { slug: string }) {
     const dx = e.clientX - g.x;
     const dy = e.clientY - g.y;
     if (!g.captured) {
-      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 0.8) {
+      if (Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
         g.captured = true;
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -177,11 +179,11 @@ export function VoteScreen({ slug }: { slug: string }) {
         }
         setDragging(true);
       } else {
-        if (Math.abs(dy) > 32) gesture.current = null;
+        if (Math.abs(dx) > 32) gesture.current = null;
         return;
       }
     }
-    setDrag(Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dx)));
+    setDrag(Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dy)));
   }
 
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
@@ -190,9 +192,10 @@ export function VoteScreen({ slug }: { slug: string }) {
     if (!g || !g.captured || e.pointerId !== g.id) return;
     suppressClick.current = true;
     setDragging(false);
-    const dx = e.clientX - g.x;
-    if (dx <= -THRESHOLD) void castVote("a");
-    else if (dx >= THRESHOLD) void castVote("b");
+    const dy = e.clientY - g.y;
+    const top = topSideOf(matchup);
+    if (dy <= -THRESHOLD) void castVote(top);
+    else if (dy >= THRESHOLD) void castVote(top === "a" ? "b" : "a");
     else setDrag(0);
   }
 
@@ -294,7 +297,9 @@ export function VoteScreen({ slug }: { slug: string }) {
 
   const total = split ? split.a + split.b : 0;
   const progress = Math.min(1, Math.abs(drag) / THRESHOLD);
-  const leaning: Choice | null = drag < -4 ? "a" : drag > 4 ? "b" : null;
+  const topSide = topSideOf(matchup);
+  const bottomSide: Choice = topSide === "a" ? "b" : "a";
+  const leaning: Choice | null = drag < -4 ? topSide : drag > 4 ? bottomSide : null;
   const state0: "idle" | "lean" | "picked" = picked ? "picked" : leaning ? "lean" : "idle";
 
   return (
@@ -316,31 +321,30 @@ export function VoteScreen({ slug }: { slug: string }) {
           onPointerCancel={onPointerCancel}
           onClickCapture={onClickCapture}
         >
+          <div aria-hidden="true" className="mb-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-2 text-white">
+            <span className="display min-w-0 text-base leading-tight [overflow-wrap:anywhere]">{matchup[topSide].displayName}</span>
+            <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
+              Swipe up <Arrow dir="up" />
+            </span>
+          </div>
           <div
             className="swipe-card"
             data-dragging={dragging}
             style={{ transform: cardTransform(state0, drag, progress) }}
           >
-            <VoteCard
-              side="a"
-              entrant={matchup.a}
-              state={cardState("a", picked, leaning)}
-              progress={leaning === "a" ? progress : 0}
-              disabled={phase !== "voting"}
-              pct={split ? pct(split.a, total) : null}
-              waiting={phase === "sent" && !split}
-              onPick={() => void castVote("a")}
-            />
-            <VoteCard
-              side="b"
-              entrant={matchup.b}
-              state={cardState("b", picked, leaning)}
-              progress={leaning === "b" ? progress : 0}
-              disabled={phase !== "voting"}
-              pct={split ? pct(split.b, total) : null}
-              waiting={phase === "sent" && !split}
-              onPick={() => void castVote("b")}
-            />
+            {([topSide, bottomSide] as Choice[]).map((side) => (
+              <VoteCard
+                key={side}
+                side={side}
+                entrant={matchup[side]}
+                state={cardState(side, picked, leaning)}
+                progress={leaning === side ? progress : 0}
+                disabled={phase !== "voting"}
+                pct={split ? pct(split[side], total) : null}
+                waiting={phase === "sent" && !split}
+                onPick={() => void castVote(side)}
+              />
+            ))}
             <span
               aria-hidden="true"
               className="display pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink bg-accent text-xl text-accent-ink"
@@ -348,19 +352,11 @@ export function VoteScreen({ slug }: { slug: string }) {
               VS
             </span>
           </div>
-          <div aria-hidden="true" className="mt-3 grid grid-cols-2 gap-3">
-            <div className="flex min-w-0 flex-col rounded-2xl bg-accent px-3 py-2 text-white">
-              <span className="flex items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
-                <Arrow dir="left" /> Swipe left
-              </span>
-              <span className="display break-words text-base leading-tight [overflow-wrap:anywhere]">for {matchup.a.displayName}</span>
-            </div>
-            <div className="flex min-w-0 flex-col items-end rounded-2xl bg-accent px-3 py-2 text-right text-white">
-              <span className="flex items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
-                Swipe right <Arrow dir="right" />
-              </span>
-              <span className="display break-words text-base leading-tight [overflow-wrap:anywhere]">for {matchup.b.displayName}</span>
-            </div>
+          <div aria-hidden="true" className="mt-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-2 text-white">
+            <span className="display min-w-0 text-base leading-tight [overflow-wrap:anywhere]">{matchup[bottomSide].displayName}</span>
+            <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
+              Swipe down <Arrow dir="down" />
+            </span>
           </div>
         </div>
 
@@ -377,7 +373,7 @@ export function VoteScreen({ slug }: { slug: string }) {
             </p>
           ) : (
             <p className="flex items-center justify-center gap-3 py-3 text-base text-muted">
-              <Arrow dir="left" /> Swipe the card, or tap a side <Arrow dir="right" />
+              <Arrow dir="up" /> Swipe the card up or down, or tap a pizza <Arrow dir="down" />
             </p>
           )}
         </div>
@@ -425,16 +421,21 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto w-full max-w-2xl px-4 py-5">{children}</div>;
 }
 
-function Arrow({ dir }: { dir: "left" | "right" }) {
+function topSideOf(m: { a: Entrant; b: Entrant } | null): Choice {
+  if (!m) return "a";
+  return (m.a.seed ?? 999) <= (m.b.seed ?? 999) ? "a" : "b";
+}
+
+function Arrow({ dir }: { dir: "left" | "right" | "up" | "down" }) {
   return (
     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      {dir === "left" ? <path d="M15 5l-7 7 7 7" /> : <path d="M9 5l7 7-7 7" />}
+      {dir === "left" ? <path d="M15 5l-7 7 7 7" /> : dir === "right" ? <path d="M9 5l7 7-7 7" /> : dir === "up" ? <path d="M5 15l7-7 7 7" /> : <path d="M5 9l7 7 7-7" />}
     </svg>
   );
 }
 
 function cardTransform(state: "idle" | "lean" | "picked", drag: number, progress: number): string {
-  if (state === "lean") return `translateX(${drag * 0.9}px) rotate(${drag / 18}deg) scale(${1 + 0.03 * progress})`;
+  if (state === "lean") return `translateY(${drag * 0.7}px) scale(${1 + 0.03 * progress})`;
   if (state === "picked") return "scale(1.02)";
   return "none";
 }
@@ -475,37 +476,32 @@ function VoteCard({
         opacity: state === "lost" ? 0.5 : state === "dim" ? 0.6 : 1,
       }}
     >
-      <span className="flex items-start justify-between">
-        {entrant.seed ? (
-          <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-1 text-lg text-accent">#{entrant.seed} seed</span>
-        ) : (
-          <span />
-        )}
-        <span
-          aria-hidden="true"
-          className="display rounded-md bg-pick px-2 py-1 text-base text-white"
-          style={{ opacity: state === "picked" ? 1 : progress }}
-        >
-          Pick
+      <span className="flex w-full min-w-0 items-center gap-3">
+        <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={64} />
+        <span className="block min-w-0 flex-1">
+          <span className="display block text-[clamp(1.05rem,5vw,1.9rem)] leading-tight [overflow-wrap:anywhere]">{entrant.displayName}</span>
+          <span className="mt-1 block break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
         </span>
-      </span>
-
-      <span className="block">
-        {percent !== null ? (
-          <span className={`display mb-2 block text-6xl ${state === "picked" ? "text-pick" : "text-accent"}`} aria-label={`${percent} percent`}>
-            {percent}%
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          {percent !== null ? (
+            <span className={`display text-4xl ${state === "picked" ? "text-pick" : "text-accent"}`} aria-label={`${percent} percent`}>
+              {percent}%
+            </span>
+          ) : waiting && state === "picked" ? (
+            <span className="display text-2xl text-muted" aria-hidden="true">...</span>
+          ) : null}
+          {entrant.seed ? (
+            <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-1 text-lg text-accent">#{entrant.seed} seed</span>
+          ) : null}
+          <span
+            aria-hidden="true"
+            className="display rounded-md bg-pick px-2 py-1 text-base text-white"
+            style={{ opacity: state === "picked" ? 1 : progress }}
+          >
+            Pick
           </span>
-        ) : waiting && state === "picked" ? (
-          <span className="display mb-2 block text-3xl text-muted" aria-hidden="true">
-            ...
-          </span>
-        ) : null}
-        <span className="mb-3 block">
-          <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={72} />
         </span>
-        <span className="display block text-[clamp(1rem,4.6vw,2rem)] leading-tight [overflow-wrap:anywhere]">{entrant.displayName}</span>
-        <span className="mt-1 block break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
-        <span className="sr-only">{side === "a" ? "Left option" : "Right option"}</span>
+        <span className="sr-only">{side === "a" ? "First option" : "Second option"}</span>
       </span>
     </button>
   );
