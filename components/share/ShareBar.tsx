@@ -66,7 +66,7 @@ export function ShareBar({
     if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
       void copyText(caption());
       try {
-        await navigator.share({ files: [file] });
+        await navigator.share({ files: [file], title, url: href });
         setMsg(linkSteps);
         return;
       } catch (e) {
@@ -86,12 +86,11 @@ export function ShareBar({
 
   async function onStory() {
     setMsg(null);
-    setShowPic(true);
     const file = fileRef.current;
     void copyText(link());
     if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file] });
+        await navigator.share({ files: [file], title, url: href });
         setMsg("Link copied. In your story tap the sticker button, pick Link, and paste it.");
         return;
       } catch (e) {
