@@ -373,7 +373,7 @@ export function VoteScreen({ slug }: { slug: string }) {
             </p>
           ) : (
             <p className="flex items-center justify-center gap-3 py-3 text-base text-muted">
-              <Arrow dir="left" /> Swipe the card, or tap a pizza <Arrow dir="right" />
+              <Arrow dir="left" /> Swipe the card to vote <Arrow dir="right" />
             </p>
           )}
         </div>
@@ -473,7 +473,10 @@ function VoteCard({
       type="button"
       disabled={disabled}
       aria-label={label}
-      onClick={onPick}
+      onClick={(e) => {
+        // A tap or click never votes; only a swipe does. Keyboard Enter still works.
+        if (e.detail === 0) onPick();
+      }}
       className="vote-half"
       style={{
         background: highlighted ? `color-mix(in srgb, var(--color-pick) ${tint}%, transparent)` : undefined,
