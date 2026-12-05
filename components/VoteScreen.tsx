@@ -245,10 +245,10 @@ export function VoteScreen({ slug }: { slug: string }) {
               <h1 className="display text-4xl">Thanks for voting!</h1>
               <p className="text-lg text-muted">Want to share this? The more people vote, the better the bracket gets.</p>
               <ShareBar
-                matchupId={lastMatchupId ?? undefined}
-                url={`${base}/vote`}
+                imageUrl="/api/og/brand"
+                url="/"
                 title="CLT Best Of"
-                text="I just voted in the CLT Best Of pizza bracket. Your turn."
+                text="Help Charlotte decide the best pizza place. Vote in the CLT Best Of pizza bracket."
                 heading="Share your picks"
                 bare
               />

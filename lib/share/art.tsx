@@ -235,6 +235,50 @@ export function MatchupArt({ m, format }: { m: ShareMatchup; format: "story" | "
   );
 }
 
+// ---------- Brand (story, whole site) ----------
+
+export function BrandArt(): ReactElement {
+  const host = (() => {
+    const h = brand.siteUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
+    return h.startsWith("localhost") ? "cltbestof.com" : h;
+  })();
+  return (
+    <Frame w={SIZES.story.width} h={SIZES.story.height}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 330 }}>
+        <div style={{ display: "flex", fontSize: 54, letterSpacing: 10, textTransform: "uppercase", color: p.accent }}>
+          {brand.name}
+        </div>
+        <div style={{ display: "flex", marginTop: 50, fontSize: 130, textTransform: "uppercase", textAlign: "center", lineHeight: 1.05 }}>
+          Pizza bracket
+        </div>
+        <div style={{ display: "flex", marginTop: 40, fontSize: 64, color: p.muted, textAlign: "center", maxWidth: 900 }}>
+          Help Charlotte decide the best pizza place
+        </div>
+        <div style={{ display: "flex", marginTop: 150, fontSize: 96, textTransform: "uppercase", color: p.accent }}>
+          Vote now
+        </div>
+        <div style={{ display: "flex", marginTop: 50, fontSize: 36, color: p.muted, textTransform: "uppercase", letterSpacing: 4 }}>
+          Vote at
+        </div>
+        <div
+          style={{
+            display: "flex",
+            marginTop: 12,
+            padding: "18px 50px",
+            borderRadius: 999,
+            background: p.text,
+            color: p.background,
+            fontSize: 80,
+          }}
+        >
+          {host}
+        </div>
+        <div style={{ display: "flex", marginTop: 24, fontSize: 36, color: p.muted }}>{brand.slogan}</div>
+      </div>
+    </Frame>
+  );
+}
+
 // ---------- Day (story) ----------
 
 function CompactSide({ e, align }: { e: PublicEntrant | null; align: "left" | "right" }) {
