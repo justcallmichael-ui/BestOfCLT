@@ -209,6 +209,28 @@ export function MatchupArt({ m, format }: { m: ShareMatchup; format: "story" | "
           <div style={{ display: "flex", marginTop: 10, fontSize: 34, color: p.muted }}>{statusSub}</div>
         ) : null}
       </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: story ? 48 : 28 }}>
+        <div style={{ display: "flex", fontSize: story ? 36 : 30, color: p.muted, textTransform: "uppercase", letterSpacing: 4 }}>
+          Vote at
+        </div>
+        <div
+          style={{
+            display: "flex",
+            marginTop: 8,
+            padding: story ? "14px 40px" : "10px 32px",
+            borderRadius: 999,
+            background: p.text,
+            color: p.background,
+            fontSize: story ? 72 : 56,
+          }}
+        >
+          {(() => {
+            const h = brand.siteUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
+            return h.startsWith("localhost") ? "cltbestof.com" : h;
+          })()}
+        </div>
+        <div style={{ display: "flex", marginTop: 14, fontSize: story ? 32 : 26, color: p.muted }}>{brand.slogan}</div>
+      </div>
     </Frame>
   );
 }
