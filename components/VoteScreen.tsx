@@ -314,7 +314,7 @@ export function VoteScreen({ slug }: { slug: string }) {
 
         <div
           className="relative"
-          style={{ touchAction: "none" }}
+          style={{ touchAction: "pan-y" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
