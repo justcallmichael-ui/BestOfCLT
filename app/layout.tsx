@@ -50,13 +50,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <div className="flex min-h-dvh flex-col">
           <header className="sticky top-0 z-30 border-b border-line/10 bg-ink/80 backdrop-blur-md">
-            <div className="mx-auto flex min-h-16 w-full max-w-5xl items-center justify-center px-4">
+            <div className="mx-auto flex min-h-16 w-full max-w-5xl items-center justify-center px-4 py-1">
               <Link
                 href="/"
-                className="display flex min-h-12 items-center gap-2 text-2xl text-chalk"
+                className="display flex items-center gap-2 text-2xl text-chalk"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.png?v=2" alt={brand.name} width={42} height={40} className="h-10 w-auto" />
+                <img src="/logo.png?v=2" alt={brand.name} width={104} height={100} className="h-24 w-auto" />
               </Link>
             </div>
           </header>
