@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <div className="flex min-h-dvh flex-col">
-          <header className="sticky top-0 z-30 border-b border-line/10 bg-ink/80 backdrop-blur-md">
+          <header className="border-b border-line/10 bg-ink">
             <div className="mx-auto flex min-h-16 w-full max-w-5xl items-center justify-center px-4 py-1">
               <Link
                 href="/"
