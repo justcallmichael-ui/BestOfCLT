@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { copyText } from "./CopyButton";
+import { copyText, copyTextNow } from "./CopyButton";
 
 /**
  * Share buttons for voters. On a phone, Share opens the share sheet with the matchup graphic,
@@ -70,7 +70,8 @@ export function ShareBar({
     const file = fileRef.current;
     // Straight to the phone's share sheet: Instagram, Facebook, Messages and the rest are listed there.
     if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-      void copyText(caption());
+      copyTextNow(caption());
+      setMsg(linkSteps);
       try {
         await navigator.share({ files: [file], title, url: href });
         setMsg(linkSteps);
@@ -93,7 +94,8 @@ export function ShareBar({
   async function onStory() {
     setMsg(null);
     const file = fileRef.current;
-    void copyText(link());
+    copyTextNow(link());
+    setMsg("Link copied. In your story tap the sticker button, pick Link, and paste it.");
     if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title, url: link() });

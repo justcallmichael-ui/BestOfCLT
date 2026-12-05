@@ -27,6 +27,31 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Copies in the same tick as the tap, so the phone lets it through before the share sheet opens. */
+export function copyTextNow(text: string): boolean {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "0";
+    ta.style.opacity = "0";
+    ta.style.fontSize = "16px";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (!ok) void copyText(text);
+    return ok;
+  } catch {
+    void copyText(text);
+    return false;
+  }
+}
+
 /** Button that copies text and says "Copied" for a moment. */
 export function CopyButton({
   text,
