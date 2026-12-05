@@ -10,20 +10,26 @@ import { copyText } from "./CopyButton";
  */
 export function ShareBar({
   matchupId,
+  imageUrl,
   url,
   title,
   text,
   heading = "Share this",
+  storyLabel = "Share to your story",
   bare = false,
 }: {
   matchupId?: string;
+  /** A story graphic to share instead of the matchup one, e.g. the voter's pick. */
+  imageUrl?: string;
   url: string;
   title: string;
   text: string;
   heading?: string;
+  storyLabel?: string;
   /** Inside another panel: no box and no heading of its own. */
   bare?: boolean;
 }) {
+  const img = imageUrl ?? (matchupId ? `/api/og/matchup?id=${encodeURIComponent(matchupId)}` : undefined);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -33,9 +39,9 @@ export function ShareBar({
   // Get the picture ready ahead of time so the share sheet opens the instant they tap.
   useEffect(() => {
     fileRef.current = null;
-    if (!matchupId) return;
+    if (!img) return;
     let alive = true;
-    fetch(`/api/og/matchup?id=${encodeURIComponent(matchupId)}`)
+    fetch(img)
       .then((r) => (r.ok ? r.blob() : Promise.reject()))
       .then((b) => {
         if (alive) fileRef.current = new File([b], "best-of-clt-matchup.png", { type: "image/png" });
@@ -44,7 +50,7 @@ export function ShareBar({
     return () => {
       alive = false;
     };
-  }, [matchupId]);
+  }, [img]);
   const link = () => new URL(url, window.location.origin).toString();
   const fbHref = (() => {
     try {
@@ -72,7 +78,7 @@ export function ShareBar({
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
       }
-    } else if (!matchupId && typeof navigator.share === "function") {
+    } else if (!img && typeof navigator.share === "function") {
       try {
         await navigator.share({ title, text, url: href });
         return;
@@ -106,8 +112,8 @@ export function ShareBar({
     setBusy(true);
     try {
       let file = fileRef.current;
-      if (!file && matchupId) {
-        const res = await fetch(`/api/og/matchup?id=${encodeURIComponent(matchupId)}`);
+      if (!file && img) {
+        const res = await fetch(img);
         if (!res.ok) throw new Error("graphic");
         file = new File([await res.blob()], "best-of-clt-matchup.png", { type: "image/png" });
       }
@@ -133,11 +139,11 @@ export function ShareBar({
   return (
     <section className={bare ? "flex flex-col gap-3" : "panel flex flex-col gap-3 p-4"} aria-label={heading}>
       {bare ? null : <h2 className="display text-2xl">{heading}</h2>}
-      {matchupId ? (
+      {img ? (
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/api/og/matchup?id=${encodeURIComponent(matchupId)}`}
+            src={img}
             alt="Story graphic for this matchup"
             width={90}
             height={160}
@@ -147,18 +153,18 @@ export function ShareBar({
         </div>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        {matchupId ? (
+        {img ? (
           <button type="button" onClick={() => void onStory()} disabled={busy} className="btn btn-primary w-full !py-4 text-xl">
-            Share to your story
+            {storyLabel}
           </button>
         ) : null}
         <button
           type="button"
           onClick={() => void onShare()}
           disabled={busy}
-          className={matchupId ? "btn btn-ghost w-full" : "btn btn-primary w-full !py-4 text-xl"}
+          className={img ? "btn btn-ghost w-full" : "btn btn-primary w-full !py-4 text-xl"}
         >
-          {matchupId ? "Share somewhere else" : "Share"}
+          {img ? "Share somewhere else" : "Share"}
         </button>
         {fallback ? (
           <>
@@ -174,7 +180,7 @@ export function ShareBar({
             >
               Facebook
             </a>
-            {matchupId ? (
+            {img ? (
               <button type="button" onClick={() => void onSave()} disabled={busy} className="btn btn-ghost">
                 Save picture
               </button>
@@ -185,7 +191,7 @@ export function ShareBar({
           </>
         ) : null}
       </div>
-      {matchupId ? (
+      {img ? (
         <div className="flex flex-col gap-3">
           <button
             type="button"
@@ -201,7 +207,7 @@ export function ShareBar({
             <div className="flex flex-col gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/api/og/matchup?id=${encodeURIComponent(matchupId)}`}
+                src={img}
                 alt="Story graphic. Press and hold to save."
                 className="mx-auto w-full max-w-[260px] rounded-xl border-2 border-line"
               />

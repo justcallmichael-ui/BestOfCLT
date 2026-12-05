@@ -376,12 +376,23 @@ export function VoteScreen({ slug }: { slug: string }) {
           )}
         </div>
 
-        <ShareBar
-          matchupId={matchup.id}
-          url={`${base}/vote`}
-          title="CLT Best Of"
-          text={`${matchup.a.displayName} or ${matchup.b.displayName}? Vote in the CLT Best Of pizza bracket.`}
-        />
+        {picked ? (
+          <ShareBar
+            imageUrl={`/api/og/entrant?id=${encodeURIComponent((picked === "a" ? matchup.a : matchup.b).id)}`}
+            url={`${base}/vote`}
+            title="CLT Best Of"
+            text={`I'm voting for ${(picked === "a" ? matchup.a : matchup.b).displayName} in the CLT Best Of pizza bracket. Vote for your favorite too.`}
+            heading="Promote your pick"
+            storyLabel="Put my pick on my story"
+          />
+        ) : (
+          <ShareBar
+            matchupId={matchup.id}
+            url={`${base}/vote`}
+            title="CLT Best Of"
+            text={`${matchup.a.displayName} or ${matchup.b.displayName}? Vote in the CLT Best Of pizza bracket.`}
+          />
+        )}
 
         <p className="text-center text-sm text-muted">
           <a
