@@ -5,7 +5,7 @@ import "./globals.css";
 import { brand } from "@/lib/config";
 import { Footer } from "@/components/Footer";
 
-const description = `Vote head to head for the best local spots in Charlotte. Presented by ${brand.presentedBy}.`;
+const description = `${brand.slogan} Vote head to head for the best local spots in Charlotte. Presented by ${brand.presentedBy}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
