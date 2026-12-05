@@ -169,10 +169,10 @@ function BracketPhase({ data, base }: { data: TournamentState; base: string }) {
             label="Voting closes in"
             doneText="Voting is closing"
           />
-          <CardList list={data.live} />
-          <Link href={`${base}/vote`} className="btn btn-primary">
+          <Link href={`${base}/vote`} className="btn btn-primary !py-4 text-xl">
             Vote now
           </Link>
+          <CardList list={data.live} />
         </section>
       ) : null}
       {!live && !upNext ? (
