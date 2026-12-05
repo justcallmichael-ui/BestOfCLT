@@ -33,8 +33,7 @@ export function ShareBar({
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fallback, setFallback] = useState(false);
-  const [showPic, setShowPic] = useState(false);
-  const fileRef = useRef<File | null>(null);
+    const fileRef = useRef<File | null>(null);
 
   // Get the picture ready ahead of time so the share sheet opens the instant they tap.
   useEffect(() => {
@@ -151,7 +150,7 @@ export function ShareBar({
             height={160}
             className="h-40 w-[90px] shrink-0 rounded-xl border-2 border-line object-cover"
           />
-          <p className="text-sm font-semibold">This picture is made for your story. Tap the button and pick Instagram.</p>
+          <p className="text-sm font-semibold">Tap Share to your story and pick Instagram. We copy the link for you, so just add it to your story.</p>
         </div>
       ) : null}
       <div className="flex flex-wrap gap-2">
@@ -193,37 +192,6 @@ export function ShareBar({
           </>
         ) : null}
       </div>
-      {img ? (
-        <div className="flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              setShowPic((v) => !v);
-              void copyText(caption());
-            }}
-            className="text-left text-sm font-bold text-accent underline"
-          >
-            {showPic ? "Hide the picture" : "Instagram did not open? Save the picture and post it yourself"}
-          </button>
-          {showPic ? (
-            <div className="flex flex-col gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={img}
-                alt="Story graphic. Press and hold to save."
-                className="mx-auto w-full max-w-[260px] rounded-xl border-2 border-line"
-              />
-              <a href="instagram://story-camera" className="btn btn-primary w-full">
-                Open Instagram story camera
-              </a>
-              <p className="text-sm">
-                Press and hold the picture, then tap Save to Photos (iPhone) or Download image (Android). Open Instagram, start a
-                story and pick it from your photos. The caption and link are copied. Add the link with the sticker button.
-              </p>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
       <p aria-live="polite" className="text-sm text-muted">
         {msg ?? "Tap Share, then your phone asks where to send it."}
       </p>
