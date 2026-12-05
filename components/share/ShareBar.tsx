@@ -86,6 +86,7 @@ export function ShareBar({
 
   async function onStory() {
     setMsg(null);
+    setShowPic(true);
     const file = fileRef.current;
     void copyText(link());
     if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
@@ -205,6 +206,9 @@ export function ShareBar({
                 alt="Story graphic. Press and hold to save."
                 className="mx-auto w-full max-w-[260px] rounded-xl border-2 border-line"
               />
+              <a href="instagram://story-camera" className="btn btn-primary w-full">
+                Open Instagram story camera
+              </a>
               <p className="text-sm">
                 Press and hold the picture, then tap Save to Photos (iPhone) or Download image (Android). Open Instagram, start a
                 story and pick it from your photos. The caption and link are copied. Add the link with the sticker button.
