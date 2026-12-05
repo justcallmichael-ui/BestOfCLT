@@ -16,6 +16,7 @@ export function AdminNav({ tournamentId }: { tournamentId?: string }) {
             <Link className={link} href={`/admin/t/${tournamentId}/flagged`}>Flagged</Link>
           </>
         )}
+        <Link className={link} href="/admin/subscribers">Emails</Link>
         <Link className={link} href="/admin/audit">Log</Link>
         <span className="ml-auto"><LogoutButton /></span>
       </div>
