@@ -407,7 +407,7 @@ function cardState(side: Choice, picked: Choice | null, leaning: Choice | null):
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto w-full max-w-2xl px-4 py-5">{children}</div>;
+  return <div className="mx-auto w-full max-w-2xl px-4 pb-0 pt-5">{children}</div>;
 }
 
 function nameFontSize(name: string): string {
