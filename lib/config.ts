@@ -1,7 +1,8 @@
 /** Upvotes each person gets during nominations. */
 export const VOTES_PER_VOTER = 5;
 
-const name = process.env.NEXT_PUBLIC_BRAND_NAME ?? "CLT Best Of";
+// Fixed on purpose: an old NEXT_PUBLIC_BRAND_NAME setting in the host was keeping the old name on the site.
+const name = "CLT Best Of";
 const slogan = "Your City. Your Vote. Your Winners.";
 const presentedBy = process.env.NEXT_PUBLIC_PRESENTED_BY ?? "CLTBeat";
 const igHandle = process.env.NEXT_PUBLIC_IG_HANDLE ?? "cltbeat";
