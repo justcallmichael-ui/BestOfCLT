@@ -477,7 +477,7 @@ function VoteCard({
     >
       <span className="flex items-start justify-between">
         {entrant.seed ? (
-          <span className="display rounded-md bg-ink px-2 py-1 text-xl text-accent">#{entrant.seed} seed</span>
+          <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-1 text-lg text-accent">#{entrant.seed} seed</span>
         ) : (
           <span />
         )}
