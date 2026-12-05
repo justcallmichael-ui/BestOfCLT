@@ -150,8 +150,8 @@ export function VoteScreen({ slug }: { slug: string }) {
     const onKey = (e: KeyboardEvent) => {
       const top = topSideOf(matchup);
       const bottom: Choice = top === "a" ? "b" : "a";
-      if (e.key === "ArrowUp" || e.key === "ArrowLeft") void castVote(top);
-      else if (e.key === "ArrowDown" || e.key === "ArrowRight") void castVote(bottom);
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") void castVote(top);
+      else if (e.key === "ArrowRight" || e.key === "ArrowDown") void castVote(bottom);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -170,7 +170,7 @@ export function VoteScreen({ slug }: { slug: string }) {
     const dx = e.clientX - g.x;
     const dy = e.clientY - g.y;
     if (!g.captured) {
-      if (Math.abs(dy) > 6 && Math.abs(dy) > Math.abs(dx) * 0.8) {
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 0.8) {
         g.captured = true;
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -179,11 +179,11 @@ export function VoteScreen({ slug }: { slug: string }) {
         }
         setDragging(true);
       } else {
-        if (Math.abs(dx) > 32) gesture.current = null;
+        if (Math.abs(dy) > 32) gesture.current = null;
         return;
       }
     }
-    setDrag(Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dy)));
+    setDrag(Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dx)));
   }
 
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
@@ -192,10 +192,10 @@ export function VoteScreen({ slug }: { slug: string }) {
     if (!g || !g.captured || e.pointerId !== g.id) return;
     suppressClick.current = true;
     setDragging(false);
-    const dy = e.clientY - g.y;
+    const dx = e.clientX - g.x;
     const top = topSideOf(matchup);
-    if (dy <= -THRESHOLD) void castVote(top);
-    else if (dy >= THRESHOLD) void castVote(top === "a" ? "b" : "a");
+    if (dx <= -THRESHOLD) void castVote(top);
+    else if (dx >= THRESHOLD) void castVote(top === "a" ? "b" : "a");
     else setDrag(0);
   }
 
@@ -324,7 +324,7 @@ export function VoteScreen({ slug }: { slug: string }) {
           <div aria-hidden="true" className="mb-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-2 text-white">
             <span className="display min-w-0 text-base leading-tight [overflow-wrap:anywhere]">{matchup[topSide].displayName}</span>
             <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
-              Swipe up <Arrow dir="up" />
+              <Arrow dir="left" /> Swipe left
             </span>
           </div>
           <div
@@ -355,7 +355,7 @@ export function VoteScreen({ slug }: { slug: string }) {
           <div aria-hidden="true" className="mt-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-2 text-white">
             <span className="display min-w-0 text-base leading-tight [overflow-wrap:anywhere]">{matchup[bottomSide].displayName}</span>
             <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
-              Swipe down <Arrow dir="down" />
+              Swipe right <Arrow dir="right" />
             </span>
           </div>
         </div>
@@ -373,7 +373,7 @@ export function VoteScreen({ slug }: { slug: string }) {
             </p>
           ) : (
             <p className="flex items-center justify-center gap-3 py-3 text-base text-muted">
-              <Arrow dir="up" /> Swipe the card up or down, or tap a pizza <Arrow dir="down" />
+              <Arrow dir="left" /> Swipe the card, or tap a pizza <Arrow dir="right" />
             </p>
           )}
         </div>
@@ -435,7 +435,7 @@ function Arrow({ dir }: { dir: "left" | "right" | "up" | "down" }) {
 }
 
 function cardTransform(state: "idle" | "lean" | "picked", drag: number, progress: number): string {
-  if (state === "lean") return `translateY(${drag * 0.7}px) scale(${1 + 0.03 * progress})`;
+  if (state === "lean") return `translateX(${drag * 0.9}px) rotate(${drag / 22}deg) scale(${1 + 0.03 * progress})`;
   if (state === "picked") return "scale(1.02)";
   return "none";
 }
