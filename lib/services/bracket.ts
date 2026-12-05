@@ -1,5 +1,5 @@
 import { getDb, type Db } from "@/lib/db";
-import { buildSchedule, nextNoonEastern } from "@/lib/services/schedule";
+import { buildSchedule, nextNoonEastern, type ScheduleMode } from "@/lib/services/schedule";
 
 export { nextNoonEastern };
 
@@ -136,6 +136,7 @@ export async function lockSeedingAndStart(
   now: Date,
   startAt?: Date,
   dbArg?: Db,
+  mode: ScheduleMode = "staggered",
 ): Promise<{ tournamentId: string; fieldSize: number; rounds: number; startsAt: string }> {
   const db = dbArg ?? getDb();
   const start = startAt ?? nextNoonEastern(now);
@@ -172,7 +173,7 @@ export async function lockSeedingAndStart(
       await t.query(`update entrants set seed = $1, region = $2 where id = $3`, [seed, region, field[i].id]);
     }
 
-    const schedule = buildSchedule(size, start);
+    const schedule = buildSchedule(size, start, mode);
     const totalRounds = Math.log2(size);
     const byes: { roundId: string; slot: number; winnerId: string }[] = [];
     for (let r = 1; r <= totalRounds; r++) {

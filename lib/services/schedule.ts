@@ -94,10 +94,21 @@ export function nextNoonEastern(now: Date): Date {
   return easternToUtc(w.y, w.m, w.d + 1, 12);
 }
 
-export function buildSchedule(fieldSize: number, startAt: Date): ScheduledMatchup[] {
+/** "fast": every round opens together at noon and closes the next noon, one round per day. "staggered": regions play on different days. */
+export type ScheduleMode = "fast" | "staggered";
+
+export function buildSchedule(fieldSize: number, startAt: Date, mode: ScheduleMode = "staggered"): ScheduledMatchup[] {
   const plan = PLANS[fieldSize];
   if (!plan) throw new Error(`No schedule for a field of ${fieldSize}`);
   const out: ScheduledMatchup[] = [];
+  if (mode === "fast") {
+    plan.forEach((round, i) => {
+      const opensAt = addEasternDays(startAt, i);
+      const closesAt = addEasternDays(opensAt, 1);
+      for (let slot = 0; slot < round.count; slot++) out.push({ roundNumber: i + 1, slot, opensAt, closesAt });
+    });
+    return out;
+  }
   plan.forEach((round, i) => {
     for (let slot = 0; slot < round.count; slot++) {
       const quarter = Math.min(3, Math.floor((slot * 4) / round.count));

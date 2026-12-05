@@ -196,7 +196,8 @@ export async function startBracket(id: string, now: Date = new Date(), startAt?:
   }
   if (!startAt && closeInFuture) startAt = nextNoonEastern(closeAt!);
   try {
-    await lockSeedingAndStart(id, now, startAt);
+    // One round per day, every game in a round together. Staggered regions are still available in code.
+    await lockSeedingAndStart(id, now, startAt, undefined, "fast");
   } catch (e) {
     throw new AdminError(e instanceof Error ? e.message : "Could not start the bracket", 409);
   }

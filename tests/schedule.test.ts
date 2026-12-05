@@ -84,6 +84,20 @@ describe("buildSchedule", () => {
     expect(win(4, 0).closesAt).toEqual(day(8));
   });
 
+  it("fast mode: one round per day, every game in a round together, 24 hours each", () => {
+    for (const [size, rounds] of [[64, 6], [32, 5], [16, 4]] as const) {
+      const s = buildSchedule(size, START, "fast");
+      expect(s).toHaveLength(size - 1);
+      for (let r = 1; r <= rounds; r++) {
+        for (const x of s.filter((x) => x.roundNumber === r)) {
+          expect(x.opensAt).toEqual(day(r - 1));
+          expect(x.closesAt).toEqual(day(r));
+        }
+      }
+      expect(Math.max(...s.map((x) => x.closesAt.getTime()))).toBe(day(rounds).getTime());
+    }
+  });
+
   it("rejects unsupported field sizes", () => {
     expect(() => buildSchedule(20, START)).toThrow();
   });
