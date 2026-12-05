@@ -145,7 +145,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: min(15rem, 25svh);
+  min-height: min(14rem, 27svh);
   width: 100%;
   min-width: 0;
   padding: 1rem 0.85rem;

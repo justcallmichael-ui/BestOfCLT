@@ -321,20 +321,15 @@ export function VoteScreen({ slug }: { slug: string }) {
           onPointerCancel={onPointerCancel}
           onClickCapture={onClickCapture}
         >
-          <div aria-hidden="true" className="mb-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-1.5 text-white">
-            <span className="display min-w-0 truncate text-base leading-tight">{matchup[topSide].displayName}</span>
-            <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
-              <Arrow dir="left" /> Swipe left
-            </span>
-          </div>
           <div
             className="swipe-card"
             data-dragging={dragging}
             style={{ transform: cardTransform(state0, drag, progress) }}
           >
-            {([topSide, bottomSide] as Choice[]).map((side) => (
+            {([topSide, bottomSide] as Choice[]).map((side, i) => (
               <VoteCard
                 key={side}
+                hint={i === 0 ? "left" : "right"}
                 side={side}
                 entrant={matchup[side]}
                 state={cardState(side, picked, leaning)}
@@ -350,12 +345,6 @@ export function VoteScreen({ slug }: { slug: string }) {
               className="display pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink bg-accent text-xl text-accent-ink"
             >
               VS
-            </span>
-          </div>
-          <div aria-hidden="true" className="mt-3 flex min-w-0 items-center justify-between gap-2 rounded-2xl bg-accent px-3 py-1.5 text-white">
-            <span className="display min-w-0 truncate text-base leading-tight">{matchup[bottomSide].displayName}</span>
-            <span className="flex shrink-0 items-center gap-1 text-sm font-extrabold uppercase tracking-wide">
-              Swipe right <Arrow dir="right" />
             </span>
           </div>
         </div>
@@ -453,6 +442,7 @@ function VoteCard({
   disabled,
   pct: percent,
   waiting,
+  hint,
   onPick,
 }: {
   side: Choice;
@@ -462,6 +452,7 @@ function VoteCard({
   disabled: boolean;
   pct: number | null;
   waiting: boolean;
+  hint: "left" | "right";
   onPick: () => void;
 }) {
   const highlighted = state === "lean" || state === "picked";
@@ -484,7 +475,14 @@ function VoteCard({
         opacity: state === "lost" ? 0.5 : state === "dim" ? 0.6 : 1,
       }}
     >
-      <span className="flex w-full min-w-0 flex-col items-center gap-2 text-center">
+      <span
+        aria-hidden="true"
+        style={{ visibility: percent !== null || state === "picked" ? "hidden" : "visible" }}
+        className={`absolute top-2 flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-white ${hint === "left" ? "left-2" : "right-2"}`}
+      >
+        {hint === "left" ? <><Arrow dir="left" /> Swipe left</> : <>Swipe right <Arrow dir="right" /></>}
+      </span>
+      <span className="flex w-full min-w-0 flex-col items-center gap-2 pt-6 text-center">
         <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={72} />
         <span className="display block max-w-full leading-tight [overflow-wrap:normal] [word-break:normal]" style={{ fontSize: nameFontSize(entrant.displayName) }}>{entrant.displayName}</span>
         <span className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1">
