@@ -9,7 +9,7 @@ export function Footer() {
           Follow {brand.presentedBy} for updates
         </a>
         <a href={brand.realtorUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-          What's your Charlotte home worth?
+          Charlotte real estate? Talk to Michael
         </a>
         <p className="text-center text-xs text-muted">Michael Cook, ProStead Realty</p>
       </div>
