@@ -90,7 +90,7 @@ export function ShareBar({
     void copyText(link());
     if (file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title, url: href });
+        await navigator.share({ files: [file], title, url: link() });
         setMsg("Link copied. In your story tap the sticker button, pick Link, and paste it.");
         return;
       } catch (e) {
