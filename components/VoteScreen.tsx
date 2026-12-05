@@ -423,7 +423,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function nameFontSize(name: string): string {
   const longest = Math.max(4, ...name.split(/\s+/).map((w) => w.length));
-  return `min(clamp(1.05rem, 5vw, 1.8rem), calc((100vw - 10.5rem) / ${(longest * 0.66).toFixed(2)}))`;
+  return `min(clamp(1.05rem, 5vw, 1.8rem), calc((100vw - 5rem) / ${(longest * 0.66).toFixed(2)}))`;
 }
 
 function topSideOf(m: { a: Entrant; b: Entrant } | null): Choice {
@@ -481,37 +481,35 @@ function VoteCard({
         opacity: state === "lost" ? 0.5 : state === "dim" ? 0.6 : 1,
       }}
     >
-      <span className="flex w-full min-w-0 items-center gap-3">
-        <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={60} />
-        <span className="block min-w-0 flex-1">
-          <span className="display block leading-tight [overflow-wrap:normal] [word-break:normal]" style={{ fontSize: nameFontSize(entrant.displayName) }}>{entrant.displayName}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-            {entrant.seed ? (
-              <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-base text-accent">#{entrant.seed} seed</span>
-            ) : null}
-            <span className="min-w-0 break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
+      <span className="flex w-full min-w-0 flex-col items-center gap-2 text-center">
+        <PlaceLogo handle={entrant.igHandle} name={entrant.displayName} size={72} />
+        <span className="display block max-w-full leading-tight [overflow-wrap:normal] [word-break:normal]" style={{ fontSize: nameFontSize(entrant.displayName) }}>{entrant.displayName}</span>
+        <span className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          {entrant.seed ? (
+            <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-base text-accent">#{entrant.seed} seed</span>
+          ) : null}
+          <span className="min-w-0 break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
+        </span>
+      </span>
+      {percent !== null || state === "picked" || progress > 0 ? (
+        <span className="absolute right-3 top-3 flex flex-col items-end gap-1">
+          {percent !== null ? (
+            <span className={`display text-4xl ${state === "picked" ? "text-pick" : "text-accent"}`} aria-label={`${percent} percent`}>
+              {percent}%
+            </span>
+          ) : waiting && state === "picked" ? (
+            <span className="display text-2xl text-muted" aria-hidden="true">...</span>
+          ) : null}
+          <span
+            aria-hidden="true"
+            className="display rounded-md bg-pick px-2 py-1 text-base text-white"
+            style={{ opacity: state === "picked" ? 1 : progress }}
+          >
+            Pick
           </span>
         </span>
-        {percent !== null || (waiting && state === "picked") || state === "picked" || progress > 0 ? (
-          <span className="flex shrink-0 flex-col items-end gap-1">
-            {percent !== null ? (
-              <span className={`display text-4xl ${state === "picked" ? "text-pick" : "text-accent"}`} aria-label={`${percent} percent`}>
-                {percent}%
-              </span>
-            ) : waiting && state === "picked" ? (
-              <span className="display text-2xl text-muted" aria-hidden="true">...</span>
-            ) : null}
-            <span
-              aria-hidden="true"
-              className="display rounded-md bg-pick px-2 py-1 text-base text-white"
-              style={{ opacity: state === "picked" ? 1 : progress }}
-            >
-              Pick
-            </span>
-          </span>
-        ) : null}
-        <span className="sr-only">{side === "a" ? "First option" : "Second option"}</span>
-      </span>
+      ) : null}
+      <span className="sr-only">{side === "a" ? "First option" : "Second option"}</span>
     </button>
   );
 }
