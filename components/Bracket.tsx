@@ -247,7 +247,7 @@ function Slot({ e, votes, winner, lost, empty = "TBD" }: { e: Entrant | null; vo
       <span className={`display w-6 shrink-0 text-center text-base ${winner ? "" : "text-accent"}`}>{e.seed ?? ""}</span>
       <PlaceLogo handle={e.igHandle} name={e.displayName} size={24} />
       <span className="min-w-0 flex-1">
-        <span className={`block truncate leading-tight ${winner ? "text-base font-extrabold" : "text-sm font-semibold"} ${lost ? "line-through decoration-faint decoration-[3px]" : ""}`}>
+        <span className={`block truncate leading-tight ${winner ? "text-base font-extrabold" : "text-sm font-semibold"} ${lost ? "line-through decoration-muted decoration-[3px]" : ""}`}>
           {e.displayName}
         </span>
         <span className={`block truncate text-xs ${winner ? "" : "text-muted"}`}>{atHandle(e.igHandle)}</span>
