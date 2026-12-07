@@ -241,19 +241,20 @@ function Slot({ e, votes, winner, lost, empty = "TBD" }: { e: Entrant | null; vo
   return (
     <div
       className={`flex min-h-12 items-center gap-2 border-l-4 px-3 py-2 ${
-        winner ? "border-accent bg-accent text-accent-ink" : lost ? "border-transparent text-muted" : "border-transparent"
+        winner ? "border-accent bg-accent text-accent-ink" : lost ? "border-transparent bg-panel-2 text-muted opacity-60 grayscale" : "border-transparent"
       }`}
     >
       <span className={`display w-6 shrink-0 text-center text-base ${winner ? "" : "text-accent"}`}>{e.seed ?? ""}</span>
       <PlaceLogo handle={e.igHandle} name={e.displayName} size={24} />
       <span className="min-w-0 flex-1">
-        <span className={`block truncate leading-tight ${winner ? "text-base font-extrabold" : "text-sm font-semibold"} ${lost ? "line-through decoration-1" : ""}`}>
+        <span className={`block truncate leading-tight ${winner ? "text-base font-extrabold" : "text-sm font-semibold"} ${lost ? "line-through decoration-faint decoration-[3px]" : ""}`}>
           {e.displayName}
         </span>
         <span className={`block truncate text-xs ${winner ? "" : "text-muted"}`}>{atHandle(e.igHandle)}</span>
       </span>
       {votes ? <span className="text-sm font-bold tabular-nums">{votes}</span> : null}
       {winner ? <span className="sr-only">Winner</span> : null}
+      {lost ? <span className="sr-only">Eliminated</span> : null}
     </div>
   );
 }
