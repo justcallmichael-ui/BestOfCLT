@@ -241,7 +241,7 @@ function Slot({ e, votes, winner, lost, empty = "TBD" }: { e: Entrant | null; vo
   return (
     <div
       className={`flex min-h-12 items-center gap-2 border-l-4 px-3 py-2 ${
-        winner ? "border-accent bg-accent text-accent-ink" : lost ? "border-transparent bg-panel-2 text-muted opacity-60 grayscale" : "border-transparent"
+        winner ? "border-accent bg-accent text-accent-ink" : lost ? "border-transparent bg-panel-2 text-muted grayscale" : "border-transparent"
       }`}
     >
       <span className={`display w-6 shrink-0 text-center text-base ${winner ? "" : "text-accent"}`}>{e.seed ?? ""}</span>
