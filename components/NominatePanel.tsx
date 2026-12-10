@@ -29,7 +29,16 @@ const RESULT_TEXT: Record<NominateResult, { text: string; good: boolean }> = {
   },
 };
 
-export function NominatePanel({ slug, embedded = false }: { slug: string; embedded?: boolean }) {
+export function NominatePanel({
+  slug,
+  embedded = false,
+  pinned,
+}: {
+  slug: string;
+  embedded?: boolean;
+  /** The place a shared link points at. It is listed first. */
+  pinned?: string;
+}) {
   const { data: tState } = useTournament(slug);
   const [entrants, setEntrants] = useState<EntrantRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,22 +81,25 @@ export function NominatePanel({ slug, embedded = false }: { slug: string; embedd
 
   const filtered = useMemo(() => {
     if (!entrants) return [];
-    const sorted = [...entrants].sort((a, b) => b.upvoteCount - a.upvoteCount);
+    const sorted = [...entrants].sort(
+      (a, b) => Number(b.igHandle === pinned) - Number(a.igHandle === pinned) || b.upvoteCount - a.upvoteCount,
+    );
     const q = query.trim().toLowerCase().replace(/^@/, "");
     if (!q) return sorted;
     return sorted.filter(
       (e) => e.displayName.toLowerCase().includes(q) || e.igHandle.toLowerCase().includes(q),
     );
-  }, [entrants, query]);
+  }, [entrants, query, pinned]);
 
   // The place named in the link, shown only after the list has loaded on the client.
-  const focus =
+  const hashFocus =
     entrants && typeof window !== "undefined"
       ? (/^#place-(.+)$/.exec(decodeURIComponent(window.location.hash))?.[1] ?? null)
       : null;
+  const focus = pinned ?? hashFocus;
   useEffect(() => {
-    if (focus) document.getElementById(`place-${focus}`)?.scrollIntoView({ block: "center" });
-  }, [focus]);
+    if (hashFocus) document.getElementById(`place-${hashFocus}`)?.scrollIntoView({ block: "center" });
+  }, [hashFocus]);
 
   const [shareRow, setShareRow] = useState<EntrantRow | null>(null);
   const votesLeft = Math.max(0, VOTES_PER_VOTER - (entrants?.filter((e) => e.upvotedByMe).length ?? 0));

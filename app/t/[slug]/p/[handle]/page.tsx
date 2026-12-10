@@ -6,7 +6,7 @@ import { brand } from "@/lib/config";
 import { atHandle, isNoIg } from "@/lib/handles";
 import { SharePageButton } from "@/components/share/SharePageButton";
 import { StoryButton } from "@/components/share/StoryButton";
-import { GoToList } from "@/components/GoToList";
+import { TournamentHome } from "@/components/TournamentHome";
 import { advanceDueRounds } from "@/lib/services/bracket";
 import {
   shortEntrantUrl,
@@ -51,9 +51,14 @@ export default async function EntrantPage({ params }: Props) {
   const opp = current?.opponent ?? null;
   const pageUrl = shortEntrantUrl(entrant.igHandle);
 
+  // During nominations a shared place link opens the list with that place on top,
+  // so people can vote for it right away and keep browsing.
+  if (tournament.status === "nominations") {
+    return <TournamentHome slug={tournament.slug} pinned={entrant.igHandle} />;
+  }
+
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-6">
-      {tournament.status === "nominations" ? <GoToList slug={tournament.slug} handle={entrant.igHandle} /> : null}
       <div className="flex flex-col gap-6">
         <div>
           <p className="display inline-block rounded-md bg-accent px-2 py-1 text-base text-accent-ink">

@@ -11,7 +11,7 @@ import { ScoresNote } from "./ScoresNote";
 import { VoteScreen } from "./VoteScreen";
 import { ErrorBlock, LoadingBlock } from "./Status";
 
-export function TournamentHome({ slug }: { slug: string }) {
+export function TournamentHome({ slug, pinned }: { slug: string; pinned?: string }) {
   const { data, error, refetch } = useTournament(slug, { refresh: true });
   // A countdown on this page reaching zero means a matchup opened or closed: refetch.
   useRefreshAt(
@@ -26,6 +26,28 @@ export function TournamentHome({ slug }: { slug: string }) {
     refetch,
   );
   const base = `/t/${encodeURIComponent(slug)}`;
+  const intro = data ? (
+    <>
+      <div className="flex flex-col gap-3">
+        <p className="text-base text-muted">
+          Upvote your favorites or add a place that is missing. The top {data.tournament.fieldSize} by upvotes make the
+          bracket.
+        </p>
+      </div>
+      <Link href={`${base}/how-it-works`} className="btn btn-ghost">
+        How it works
+      </Link>
+      {data.tournament.nominationsCloseAt ? (
+        <div className="flex justify-center text-center">
+          <Countdown
+            to={data.tournament.nominationsCloseAt}
+            label="Voting starts in"
+            doneText="Nominations are closing. Voting starts soon."
+          />
+        </div>
+      ) : null}
+    </>
+  ) : null;
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6">
@@ -44,25 +66,10 @@ export function TournamentHome({ slug }: { slug: string }) {
 
           {data.tournament.status === "nominations" ? (
             <>
-              <div className="flex flex-col gap-3">
-                <p className="text-base text-muted">
-                  Upvote your favorites or add a place that is missing. The top {data.tournament.fieldSize} by upvotes
-                  make the bracket.
-                </p>
-              </div>
-              <Link href={`${base}/how-it-works`} className="btn btn-ghost">
-                How it works
-              </Link>
-              {data.tournament.nominationsCloseAt ? (
-                <div className="flex justify-center text-center">
-                  <Countdown
-                    to={data.tournament.nominationsCloseAt}
-                    label="Voting starts in"
-                    doneText="Nominations are closing. Voting starts soon."
-                  />
-                </div>
-              ) : null}
-              <NominatePanel slug={slug} embedded />
+              {/* A shared place link goes straight to that place: the intro moves below the list. */}
+              {pinned ? null : intro}
+              <NominatePanel slug={slug} embedded pinned={pinned} />
+              {pinned ? intro : null}
             </>
           ) : data.tournament.status === "bracket" ? (
             <>
