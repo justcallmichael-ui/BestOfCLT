@@ -3,7 +3,8 @@
  *
  * Days are whole days on the America/New_York calendar, so a game that opens at noon Eastern
  * keeps opening at noon Eastern across daylight saving changes. A normal window is one day,
- * the Final Four and the Championship get two.
+ * the Final Four and the Championship get two. The Championship opens the moment the Final Four
+ * closes, so there is never a day with nothing to vote on.
  */
 
 const TZ = "America/New_York";
@@ -26,20 +27,20 @@ const PLANS: Record<number, RoundPlan[]> = {
     { count: 8, days: [6, 6, 7, 7], windowDays: 1 },
     { count: 4, days: [8, 8, 8, 8], windowDays: 1 },
     { count: 2, days: [9], windowDays: 2 },
-    { count: 1, days: [12], windowDays: 2 },
+    { count: 1, days: [11], windowDays: 2 },
   ],
   32: [
     { count: 16, days: [0, 0, 1, 1], windowDays: 1 },
     { count: 8, days: [2, 2, 3, 3], windowDays: 1 },
     { count: 4, days: [4, 4, 4, 4], windowDays: 1 },
     { count: 2, days: [5], windowDays: 2 },
-    { count: 1, days: [8], windowDays: 2 },
+    { count: 1, days: [7], windowDays: 2 },
   ],
   16: [
     { count: 8, days: [0, 0, 1, 1], windowDays: 1 },
     { count: 4, days: [2, 2, 2, 2], windowDays: 1 },
     { count: 2, days: [3], windowDays: 2 },
-    { count: 1, days: [6], windowDays: 2 },
+    { count: 1, days: [5], windowDays: 2 },
   ],
 };
 

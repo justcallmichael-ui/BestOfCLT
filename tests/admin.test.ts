@@ -268,7 +268,8 @@ describe("override winner", () => {
     await advanceDueRounds(new Date("2030-01-03T00:00:00Z"));
     expect(await row(s.m1)).toMatchObject({ winner_id: s.e1, decided_by: "admin_override" });
     expect(await row(s.m2)).toMatchObject({ status: "closed" });
-    expect(await row(s.final)).toMatchObject({ status: "scheduled" });
+    // Nothing else is live, so the final opens right away instead of waiting for its slot.
+    expect(await row(s.final)).toMatchObject({ status: "open", entrant_a_id: s.e1 });
     const [rd] = await db.query<{ status: string }>("select status from rounds where number = 1");
     expect(rd.status).toBe("closed");
   });

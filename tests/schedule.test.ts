@@ -20,7 +20,7 @@ describe("buildSchedule", () => {
   it("field of 64", () => {
     const s = buildSchedule(64, START);
     expect(s).toHaveLength(63);
-    expect(countsByDay(64)).toEqual({ 0: 8, 1: 8, 2: 8, 3: 8, 4: 8, 5: 8, 6: 4, 7: 4, 8: 4, 9: 2, 12: 1 });
+    expect(countsByDay(64)).toEqual({ 0: 8, 1: 8, 2: 8, 3: 8, 4: 8, 5: 8, 6: 4, 7: 4, 8: 4, 9: 2, 11: 1 });
 
     const win = (r: number, slot: number) => s.find((x) => x.roundNumber === r && x.slot === slot)!;
     // Round of 64: one region a day, top to bottom.
@@ -45,15 +45,16 @@ describe("buildSchedule", () => {
       expect(win(5, slot).opensAt).toEqual(day(9));
       expect(win(5, slot).closesAt).toEqual(day(11));
     }
-    expect(win(6, 0).opensAt).toEqual(day(12));
-    expect(win(6, 0).closesAt).toEqual(day(14));
-    expect(Math.max(...s.map((x) => x.closesAt.getTime()))).toBe(day(14).getTime());
+    // The Championship opens the moment the Final Four closes.
+    expect(win(6, 0).opensAt).toEqual(day(11));
+    expect(win(6, 0).closesAt).toEqual(day(13));
+    expect(Math.max(...s.map((x) => x.closesAt.getTime()))).toBe(day(13).getTime());
   });
 
   it("field of 32", () => {
     const s = buildSchedule(32, START);
     expect(s).toHaveLength(31);
-    expect(countsByDay(32)).toEqual({ 0: 8, 1: 8, 2: 4, 3: 4, 4: 4, 5: 2, 8: 1 });
+    expect(countsByDay(32)).toEqual({ 0: 8, 1: 8, 2: 4, 3: 4, 4: 4, 5: 2, 7: 1 });
     const win = (r: number, slot: number) => s.find((x) => x.roundNumber === r && x.slot === slot)!;
     expect(win(1, 3).opensAt).toEqual(day(0)); // regions 1 and 2 on day 0
     expect(win(1, 4).opensAt).toEqual(day(0));
@@ -63,8 +64,8 @@ describe("buildSchedule", () => {
     expect(win(3, 2).opensAt).toEqual(day(4));
     expect(win(4, 1).opensAt).toEqual(day(5));
     expect(win(4, 1).closesAt).toEqual(day(7));
-    expect(win(5, 0).opensAt).toEqual(day(8));
-    expect(win(5, 0).closesAt).toEqual(day(10));
+    expect(win(5, 0).opensAt).toEqual(day(7));
+    expect(win(5, 0).closesAt).toEqual(day(9));
     for (const x of s.filter((x) => x.roundNumber <= 3)) {
       expect(x.closesAt.getTime() - x.opensAt.getTime()).toBe(DAY);
     }
@@ -73,15 +74,15 @@ describe("buildSchedule", () => {
   it("field of 16", () => {
     const s = buildSchedule(16, START);
     expect(s).toHaveLength(15);
-    expect(countsByDay(16)).toEqual({ 0: 4, 1: 4, 2: 4, 3: 2, 6: 1 });
+    expect(countsByDay(16)).toEqual({ 0: 4, 1: 4, 2: 4, 3: 2, 5: 1 });
     const win = (r: number, slot: number) => s.find((x) => x.roundNumber === r && x.slot === slot)!;
     expect(win(1, 0).opensAt).toEqual(day(0));
     expect(win(1, 4).opensAt).toEqual(day(1));
     expect(win(2, 3).opensAt).toEqual(day(2));
     expect(win(3, 0).opensAt).toEqual(day(3));
     expect(win(3, 0).closesAt).toEqual(day(5));
-    expect(win(4, 0).opensAt).toEqual(day(6));
-    expect(win(4, 0).closesAt).toEqual(day(8));
+    expect(win(4, 0).opensAt).toEqual(day(5));
+    expect(win(4, 0).closesAt).toEqual(day(7));
   });
 
   it("fast mode: one round per day, every game in a round together, 24 hours each", () => {
@@ -110,7 +111,7 @@ describe("buildSchedule", () => {
     expect(opens(1, 0)).toBe("2030-03-05T17:00:00.000Z"); // day 0, EST
     expect(opens(1, 16)).toBe("2030-03-07T17:00:00.000Z"); // day 2, EST
     expect(opens(3, 4)).toBe("2030-03-12T16:00:00.000Z"); // day 7, EDT, still noon
-    expect(opens(6, 0)).toBe("2030-03-17T16:00:00.000Z"); // day 12
+    expect(opens(6, 0)).toBe("2030-03-16T16:00:00.000Z"); // day 11
   });
 });
 

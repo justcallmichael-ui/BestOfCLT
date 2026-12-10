@@ -411,10 +411,32 @@ async function advanceInTx(t: Db, now: Date): Promise<AdvanceResult[]> {
     );
     for (const o of opened) touched.add(o.tournament_id);
 
-    if (claimed.length === 0 && opened.length === 0) break;
+    // 3. Never a dead period: once a bracket has started, if none of its games are open but the
+    //    next ones already know both entrants, open them now instead of waiting for their slot.
+    //    The window keeps its length and simply starts now.
+    const pulled = await t.query<{ tournament_id: string }>(
+      `update matchups m set status = 'open', opens_at = $1::timestamptz,
+         closes_at = $1::timestamptz + (m.closes_at - m.opens_at)
+       from rounds r, tournaments tn
+       where r.id = m.round_id and tn.id = r.tournament_id and tn.status = 'bracket'
+         and coalesce(tn.bracket_starts_at, '-infinity'::timestamptz) <= $1::timestamptz
+         and m.status = 'scheduled' and m.entrant_a_id is not null and m.entrant_b_id is not null
+         and not exists (
+           select 1 from matchups m3 join rounds r3 on r3.id = m3.round_id
+           where r3.tournament_id = tn.id and m3.status = 'open')
+         and m.opens_at = (
+           select min(m4.opens_at) from matchups m4 join rounds r4 on r4.id = m4.round_id
+           where r4.tournament_id = tn.id and m4.status = 'scheduled'
+             and m4.entrant_a_id is not null and m4.entrant_b_id is not null)
+       returning r.tournament_id`,
+      [stamp],
+    );
+    for (const o of pulled) touched.add(o.tournament_id);
+
+    if (claimed.length === 0 && opened.length === 0 && pulled.length === 0) break;
   }
 
-  // 3. Derived round fields, and completion.
+  // 4. Derived round fields, and completion.
   await refreshRounds(t, touched);
   await completeFinished(t, touched, byRound);
   for (const entry of byRound.values()) {

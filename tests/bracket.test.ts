@@ -198,8 +198,8 @@ describe("lockSeedingAndStart", () => {
     // Only the first round has anything open; the rest are scheduled.
     expect(rounds.map((r) => r.status)).toEqual(["open", "scheduled", "scheduled", "scheduled", "scheduled", "scheduled"]);
     // Round fields mirror their matchups: earliest open, latest close.
-    const opens = [0, 4, 6, 8, 9, 12];
-    const closes = [4, 6, 8, 9, 11, 14];
+    const opens = [0, 4, 6, 8, 9, 11];
+    const closes = [4, 6, 8, 9, 11, 13];
     rounds.forEach((r, i) => {
       expect(new Date(r.opens_at).getTime()).toBe(day(opens[i]).getTime());
       expect(new Date(r.closes_at).getTime()).toBe(day(closes[i]).getTime());
@@ -397,7 +397,7 @@ describe("full tournament", () => {
     const schedule = buildSchedule(64, T0);
     const [voter] = await voters(1);
 
-    const expectedOpenCounts = [8, 8, 8, 8, 8, 8, 4, 4, 4, 2, 2, 0, 1, 1, 0];
+    const expectedOpenCounts = [8, 8, 8, 8, 8, 8, 4, 4, 4, 2, 2, 1, 1, 0, 0];
     const key = (r: number, s: number) => `${r}:${s}`;
     const feederClosed = new Map<string, boolean>();
     let upsetSeed64Slot0Winner: string | null = null;
@@ -447,10 +447,10 @@ describe("full tournament", () => {
         expect(r2far.a).toBeNull();
       }
       if (d === 11) {
+        // The Final Four just closed and the Championship is already live: no dead day.
         const s = await getTournamentState("pizza", now);
-        expect(s!.live).toEqual([]);
+        expect(s!.live.map((c) => c.roundName)).toEqual(["Championship"]);
         expect(s!.currentRound).toMatchObject({ number: 6, name: "Championship" });
-        expect(s!.nextOpensAt).toBe(day(12).toISOString());
       }
     }
 
@@ -525,7 +525,7 @@ describe("read models", () => {
     s = (await getTournamentState("pizza", day(3)))!;
     expect(s.live.map((c) => c.roundName)).toEqual(["Final Four", "Final Four"]);
     expect(s.upNext).toHaveLength(1);
-    expect(s.upNext[0]).toMatchObject({ roundName: "Championship", a: null, b: null, opensAt: day(6).toISOString() });
+    expect(s.upNext[0]).toMatchObject({ roundName: "Championship", a: null, b: null, opensAt: day(5).toISOString() });
     expect(s.latestResults.map((c) => c.roundName)).toEqual(Array(4).fill("Elite 8"));
     expect(s.currentRound).toMatchObject({ number: 3, name: "Final Four" });
   });
