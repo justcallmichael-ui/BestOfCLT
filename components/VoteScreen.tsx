@@ -350,8 +350,6 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
           </div>
         </div>
 
-        <Countdown to={matchup.closesAt} label="This game closes in" doneText="This game is closing" />
-
         <div aria-live="polite" className="min-h-12">
           {notice ? (
             <p role="alert" className="rounded-xl border-2 border-accent bg-panel px-4 py-3 text-base">
@@ -367,6 +365,8 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
             </p>
           )}
         </div>
+
+        <Countdown to={matchup.closesAt} label="This game closes in" doneText="This game is closing" />
 
         {picked ? (
           <ShareBar
