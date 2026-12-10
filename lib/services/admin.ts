@@ -282,6 +282,24 @@ export async function renameEntrant(id: string, displayName: string): Promise<vo
   });
 }
 
+export async function setEntrantHandle(id: string, handleInput: string): Promise<void> {
+  const handle = normalizeHandle(handleInput);
+  if (!handle) throw new AdminError("That is not a valid Instagram handle");
+  await getDb().tx(async (db) => {
+    const e = await mustGetEntrant(db, id);
+    if (e.ig_handle === handle) return;
+    const dup = await db.query<{ status: string }>(
+      "select status from entrants where tournament_id = $1 and ig_handle = $2",
+      [e.tournament_id, handle],
+    );
+    if (dup.length) throw new AdminError(`@${handle} is already in this tournament (${dup[0].status})`, 409);
+    // A name that was only the old handle follows the new one.
+    const name = e.display_name === e.ig_handle ? handle : e.display_name;
+    await db.query("update entrants set ig_handle = $2, display_name = $3 where id = $1", [id, handle, name]);
+    await audit(db, "entrant.handle", { entrantId: id, from: e.ig_handle, to: handle });
+  });
+}
+
 export async function addEntrant(tournamentId: string, handleInput: string, displayName = ""): Promise<{ id: string }> {
   const handle = normalizeHandle(handleInput);
   if (!handle) throw new AdminError("That is not a valid Instagram handle");

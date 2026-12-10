@@ -7,15 +7,19 @@ export function EntrantTools({
   id,
   status,
   displayName,
+  handle,
   others,
 }: {
   id: string;
   status: string;
   displayName: string;
+  handle: string;
   others: { id: string; label: string }[];
 }) {
   const rename = useAdminPost();
   const merge = useAdminPost();
+  const relink = useAdminPost();
+  const [ig, setIg] = useState(handle);
   const [name, setName] = useState(displayName);
   const [fromId, setFromId] = useState("");
   return (
@@ -48,6 +52,13 @@ export function EntrantTools({
           </Btn>
         </div>
         <ErrorText>{rename.error}</ErrorText>
+        <div className="flex gap-2">
+          <input className={inputCls} value={ig} onChange={(e) => setIg(e.target.value)} autoCapitalize="none" aria-label="Instagram handle" />
+          <Btn disabled={relink.busy || !ig.trim() || ig === handle} onClick={() => void relink.run("/api/admin/entrants/set-handle", { id, handle: ig })}>
+            Save handle
+          </Btn>
+        </div>
+        <ErrorText>{relink.error}</ErrorText>
         {others.length > 0 && (
           <div className="space-y-2">
             <p className="text-sm text-neutral-600">Merge a duplicate into this entrant. The duplicate is rejected and its upvotes move here.</p>

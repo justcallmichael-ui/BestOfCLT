@@ -517,3 +517,17 @@ describe("admin auth", () => {
     expect(await res.json()).toEqual({ a: "x" });
   });
 });
+
+describe("editing a handle", () => {
+  it("changes the handle, keeps a custom name and refuses duplicates", async () => {
+    const tid = await mkTournament();
+    const a = await mkEntrant(tid, "wrongone", "approved");
+    await mkEntrant(tid, "taken", "approved");
+    await admin.renameEntrant(a, "Real Name");
+    await admin.setEntrantHandle(a, "@RightOne");
+    const rows = await db.query<{ ig_handle: string; display_name: string }>("select ig_handle, display_name from entrants where id = $1", [a]);
+    expect(rows[0]).toEqual({ ig_handle: "rightone", display_name: "Real Name" });
+    await expect(admin.setEntrantHandle(a, "taken")).rejects.toThrow("already in this tournament");
+    await expect(admin.setEntrantHandle(a, "not a handle")).rejects.toThrow("not a valid");
+  });
+});

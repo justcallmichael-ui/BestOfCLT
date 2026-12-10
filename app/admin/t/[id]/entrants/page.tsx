@@ -58,6 +58,7 @@ export default async function EntrantsPage({
               id={e.id}
               status={e.status}
               displayName={e.display_name}
+              handle={e.ig_handle}
               others={mergeable.filter((o) => o.id !== e.id).map((o) => ({ id: o.id, label: `@${o.ig_handle} (${o.upvote_count})` }))}
             />
           </section>
