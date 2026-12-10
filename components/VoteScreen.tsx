@@ -27,7 +27,8 @@ function pct(n: number, total: number): number {
   return total > 0 ? Math.round((n / total) * 100) : 0;
 }
 
-export function VoteScreen({ slug }: { slug: string }) {
+export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?: boolean }) {
+  const Shell = embedded ? EmbeddedShell : PageShell;
   const { data: tState } = useTournament(slug);
   const base = `/t/${encodeURIComponent(slug)}`;
 
@@ -406,8 +407,13 @@ function cardState(side: Choice, picked: Choice | null, leaning: Choice | null):
   return "idle";
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function PageShell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto w-full max-w-2xl px-4 pb-0 pt-5">{children}</div>;
+}
+
+/** Used on the home page, which already supplies the page padding. */
+function EmbeddedShell({ children }: { children: React.ReactNode }) {
+  return <div className="w-full">{children}</div>;
 }
 
 function nameFontSize(name: string): string {

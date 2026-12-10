@@ -8,6 +8,7 @@ import { MatchupCardView } from "./MatchupCardView";
 import { NominatePanel } from "./NominatePanel";
 import { Countdown } from "./Countdown";
 import { ScoresNote } from "./ScoresNote";
+import { VoteScreen } from "./VoteScreen";
 import { ErrorBlock, LoadingBlock } from "./Status";
 
 export function TournamentHome({ slug }: { slug: string }) {
@@ -65,11 +66,11 @@ export function TournamentHome({ slug }: { slug: string }) {
             </>
           ) : data.tournament.status === "bracket" ? (
             <>
+              <BracketPhase data={data} base={base} slug={slug} />
+              <ScoresNote asOf={data.scoresAsOf} />
               <Link href={`${base}/how-it-works`} className="btn btn-ghost">
                 How it works
               </Link>
-              <BracketPhase data={data} base={base} />
-              <ScoresNote asOf={data.scoresAsOf} />
             </>
           ) : data.tournament.status === "complete" ? (
             <>
@@ -143,7 +144,7 @@ function Results({ list, heading = "Latest results" }: { list: MatchupCard[]; he
   );
 }
 
-function BracketPhase({ data, base }: { data: TournamentState; base: string }) {
+function BracketPhase({ data, base, slug }: { data: TournamentState; base: string; slug: string }) {
   const live = data.live.length > 0;
   const upNext = data.upNext.length > 0 ? (
     <section className="panel flex flex-col gap-4 p-5" aria-labelledby="upnext">
@@ -160,19 +161,9 @@ function BracketPhase({ data, base }: { data: TournamentState; base: string }) {
   return (
     <>
       {live ? (
-        <section className="panel flex flex-col gap-5 p-5" aria-labelledby="live">
-          <h2 id="live" className="display text-3xl">
-            Live now
-          </h2>
-          <Countdown
-            to={data.live.reduce((min, m) => (m.closesAt < min ? m.closesAt : min), data.live[0].closesAt)}
-            label="Voting closes in"
-            doneText="Voting is closing"
-          />
-          <Link href={`${base}/vote`} className="btn btn-primary !py-4 text-xl">
-            Vote now
-          </Link>
-          <CardList list={data.live} />
+        // Visitors vote right here: the swipe card is the first thing on the page.
+        <section aria-label="Vote now">
+          <VoteScreen slug={slug} embedded />
         </section>
       ) : null}
       {!live && !upNext ? (
