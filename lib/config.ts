@@ -1,5 +1,5 @@
 /** Upvotes each person gets during nominations. */
-export const VOTES_PER_VOTER = 5;
+export const VOTES_PER_VOTER = 10;
 
 // Fixed on purpose: an old NEXT_PUBLIC_BRAND_NAME setting in the host was keeping the old name on the site.
 const name = "CLT Best Of";

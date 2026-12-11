@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "How it works" };
 const everyone = [
   [
     "Nominate.",
-    "For about a week, add any local Charlotte area pizza place by its Instagram handle, or upvote the ones already listed. Each person gets 5 upvotes. No national chains. A local group with several locations and one Instagram counts as one place. Nominations close at the time on the countdown.",
+    "For about a week, add any local Charlotte area pizza place by its Instagram handle, or upvote the ones already listed. Each person gets 10 upvotes. No national chains. A local group with several locations and one Instagram counts as one place. Nominations close at the time on the countdown.",
   ],
   [
     "The field is set.",
