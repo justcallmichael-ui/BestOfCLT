@@ -11,6 +11,7 @@ export function AdminNav({ tournamentId }: { tournamentId?: string }) {
           <>
             <Link className={link} href={`/admin/t/${tournamentId}/review`}>Review</Link>
             <Link className={link} href={`/admin/t/${tournamentId}/entrants`}>Entrants</Link>
+            <Link className={link} href={`/admin/t/${tournamentId}/movers`}>Movers</Link>
             <Link className={link} href={`/admin/t/${tournamentId}/rounds`}>Schedule</Link>
             <Link className={link} href={`/admin/t/${tournamentId}/posts`}>Today&apos;s posts</Link>
             <Link className={link} href={`/admin/t/${tournamentId}/flagged`}>Flagged</Link>
