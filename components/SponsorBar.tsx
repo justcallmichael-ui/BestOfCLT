@@ -12,15 +12,14 @@ type Sponsor = {
 
 const SPONSORS: Sponsor[] = [
   {
-    href: "https://www.instagram.com/lumesmiles_ballantyne/",
+    href: "https://lumesmiles.com",
     label: "Lume Pediatric Dentistry & Orthodontics",
     logo: { src: "/sponsors/lume.png", width: 116, height: 101 },
   },
   {
     href: "https://charlottecondos.com",
     label: "CharlotteCondos.com",
-    logo: null,
-    text: "CharlotteCondos.com",
+    logo: { src: "/sponsors/charlottecondos.png", width: 510, height: 200 },
   },
 ];
 
