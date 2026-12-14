@@ -241,6 +241,18 @@ export function NominatePanel({
         <p className="mt-2 font-bold" aria-live="polite">
           You have {votesLeft} of {VOTES_PER_VOTER} votes left. Pick your favorites.
         </p>
+        {closed ? null : (
+          <a
+            href="#add-place"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("add-place")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="mt-2 inline-block font-bold text-accent underline underline-offset-4"
+          >
+            Don&apos;t see your spot? Add a place &darr;
+          </a>
+        )}
         {shareRow ? (
           <div className="panel mt-3 flex flex-col gap-2 p-4">
             <p className="font-bold">You upvoted {shareRow.displayName}. Tell your followers.</p>
@@ -358,7 +370,7 @@ export function NominatePanel({
         </div>
       </section>
 
-      <section aria-labelledby="add-h" className="panel mt-8 p-4">
+      <section id="add-place" aria-labelledby="add-h" className="panel mt-8 scroll-mt-24 p-4">
         <h2 id="add-h" className="display text-3xl">
           Add a place
         </h2>
