@@ -30,8 +30,7 @@ export function TournamentHome({ slug, pinned }: { slug: string; pinned?: string
     <>
       <div className="flex flex-col gap-3">
         <p className="text-base text-muted">
-          Upvote your favorites or add a place that is missing. The top {data.tournament.fieldSize} by upvotes make the
-          bracket.
+          Upvote your favorites or add a place that is missing.
         </p>
       </div>
       <Link href={`${base}/how-it-works`} className="btn btn-ghost">
