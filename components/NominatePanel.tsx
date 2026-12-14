@@ -48,6 +48,9 @@ export function NominatePanel({
 
   const [handle, setHandle] = useState("");
   const [handle2, setHandle2] = useState("");
+  // A place already on the list that looks like the one being added. Shown before adding a near duplicate.
+  const [lookalike, setLookalike] = useState<EntrantRow | null>(null);
+  const [confirmedNew, setConfirmedNew] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formResult, setFormResult] = useState<{ text: string; good: boolean } | null>(null);
 
@@ -167,6 +170,10 @@ export function NominatePanel({
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
     if (submitting || !handle.trim() || !handle2.trim()) return;
+    if (!/instagram\.com\//i.test(handle)) {
+      setFormResult({ text: "Paste the full Instagram link, like instagram.com/placename. Open the place on Instagram, tap the three dots, then Copy profile URL.", good: false });
+      return;
+    }
     const a = normalizeHandle(handle);
     const b = normalizeHandle(handle2);
     if (!a) {
@@ -177,6 +184,13 @@ export function NominatePanel({
       setFormResult({ text: "The two handles don't match. Check the spelling and try again.", good: false });
       return;
     }
+    const twin = confirmedNew === a ? null : findLookalike(a, entrants ?? []);
+    if (twin) {
+      setLookalike(twin);
+      setFormResult(null);
+      return;
+    }
+    setLookalike(null);
     setSubmitting(true);
     setFormResult(null);
     try {
@@ -186,6 +200,7 @@ export function NominatePanel({
       if (r.result === "created_pending" || r.result === "upvoted" || r.result === "already_upvoted") {
         setHandle("");
         setHandle2("");
+        setConfirmedNew(null);
       }
       if (r.result === "upvoted" || r.result === "created_pending") load();
     } catch (e) {
@@ -347,19 +362,33 @@ export function NominatePanel({
         <h2 id="add-h" className="display text-3xl">
           Add a place
         </h2>
-        <p className="mt-2 text-muted">
-          An Instagram handle is required. Copy it from the place&apos;s Instagram profile, then type it again to confirm. Only local Charlotte area {category} spots, no national chains.
-        </p>
+        <div className="mt-2 text-muted">
+          <p className="font-semibold text-chalk">Before you add a place:</p>
+          <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <li>
+              <b>Search the list first.</b> Use the search box above. If it&apos;s already there, upvote it instead.
+            </li>
+            <li>
+              <b>Instagram link required.</b> Open the place on Instagram, tap the three dots, then Copy profile URL.
+            </li>
+            <li>
+              <b>Type their handle to confirm</b>, so we know it&apos;s right.
+            </li>
+            <li>
+              <b>Local Charlotte area {category} spots only.</b> No national chains.
+            </li>
+          </ol>
+        </div>
         <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
           <div>
             <label htmlFor="handle" className="mb-1 block font-semibold">
-              Instagram handle or profile link
+              Instagram profile link
             </label>
             <input
               id="handle"
               value={handle}
               onChange={(e) => setHandle(e.target.value)}
-              placeholder="@name or instagram.com/name"
+              placeholder="https://www.instagram.com/placename"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
@@ -371,14 +400,14 @@ export function NominatePanel({
           </div>
           <div>
             <label htmlFor="handle2" className="mb-1 block font-semibold">
-              Type the Instagram handle again
+              Type their Instagram handle to confirm
             </label>
             <input
               id="handle2"
               value={handle2}
               onChange={(e) => setHandle2(e.target.value)}
               onPaste={(e) => e.preventDefault()}
-              placeholder="Same handle, typed again"
+              placeholder="placename (the part after instagram.com/)"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
@@ -391,6 +420,41 @@ export function NominatePanel({
           <button type="submit" className="btn btn-primary" disabled={submitting || closed || !handle.trim() || !handle2.trim()}>
             {submitting ? "Adding..." : "Add this place"}
           </button>
+          {lookalike ? (
+            <div role="alert" className="rounded-xl border-2 border-accent bg-panel px-4 py-3">
+              <p className="font-bold">
+                Is this {lookalike.displayName} (@{lookalike.igHandle})? It&apos;s already on the list.
+              </p>
+              <div className="mt-3 flex flex-col gap-2">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={lookalike.upvotedByMe || votesLeft === 0}
+                  onClick={() => {
+                    const row = lookalike;
+                    setLookalike(null);
+                    setHandle("");
+                    setHandle2("");
+                    void upvote(row);
+                    setFormResult({ text: `You upvoted ${row.displayName}.`, good: true });
+                  }}
+                >
+                  {lookalike.upvotedByMe ? "You already upvoted it" : `Yes, upvote ${lookalike.displayName}`}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setConfirmedNew(normalizeHandle(handle));
+                    setLookalike(null);
+                    setFormResult({ text: "Got it. Tap Add this place again to add it.", good: true });
+                  }}
+                >
+                  No, it&apos;s a different place
+                </button>
+              </div>
+            </div>
+          ) : null}
           <div aria-live="polite">
             {formResult ? (
               <p
@@ -405,4 +469,33 @@ export function NominatePanel({
       </section>
     </div>
   );
+}
+
+/** Words at the start or end of a handle that don't tell two places apart. */
+const LEAD = /^(the|eat|its)/;
+const TAIL = /(pizzeria|pizzas|pizza|pies|pie|clt|nc|charlotte|official|co|kitchen|grill|restaurant|bar|matthews|huntersville)$/;
+
+function core(s: string): string {
+  let c = s.toLowerCase().replace(/[^a-z0-9]/g, "").replace(LEAD, "");
+  for (let i = 0; i < 4; i++) c = c.replace(TAIL, "");
+  return c;
+}
+
+/** An entry already on the list that is probably the same place as `handle`, or null. */
+function findLookalike(handle: string, entrants: EntrantRow[]): EntrantRow | null {
+  const h = handle.toLowerCase();
+  const hc = core(h);
+  for (const e of entrants) {
+    if (isNoIg(e.igHandle)) continue;
+    const eh = e.igHandle.toLowerCase();
+    if (eh === h) return null; // Exact match: the server already treats it as an upvote.
+    const ec = core(eh);
+    const nc = core(e.displayName);
+    const close =
+      (hc.length >= 3 && (hc === ec || hc === nc)) ||
+      (Math.min(h.length, eh.length) >= 5 && (h.startsWith(eh) || eh.startsWith(h))) ||
+      (hc.length >= 5 && ec.length >= 5 && (hc.includes(ec) || ec.includes(hc)));
+    if (close) return e;
+  }
+  return null;
 }
