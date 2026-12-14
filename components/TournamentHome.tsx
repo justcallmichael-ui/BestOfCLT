@@ -29,7 +29,7 @@ export function TournamentHome({ slug, pinned }: { slug: string; pinned?: string
   const intro = data ? (
     <>
       <div className="flex flex-col gap-3">
-        <HowItWorksSteps fieldSize={data.tournament.fieldSize} closeAt={data.tournament.nominationsCloseAt} />
+        <p className="text-base text-muted">Upvote your favorites or add a place that is missing.</p>
       </div>
       <Link href={`${base}/how-it-works`} className="btn btn-ghost">
         How it works
@@ -187,52 +187,3 @@ function BracketPhase({ data, base, slug }: { data: TournamentState; base: strin
   );
 }
 
-/** "Thursday, Dec 18 at 5 PM" in Charlotte time. */
-function easternWhen(iso: string): string {
-  const d = new Date(iso);
-  const day = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long", month: "short", day: "numeric" }).format(d);
-  const time = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })
-    .format(d)
-    .replace(":00", "");
-  return `${day} at ${time}`;
-}
-
-function HowItWorksSteps({ fieldSize, closeAt }: { fieldSize: number; closeAt: string | null }) {
-  const when = closeAt ? easternWhen(closeAt) : null;
-  const steps = [
-    <>
-      {when ? (
-        <>
-          Right now through <b>{when}</b>, upvote your favorite spots.
-        </>
-      ) : (
-        <>Upvote your favorite spots.</>
-      )}{" "}
-      You get <b>10 upvotes</b>. Don&apos;t see a place? Add it.
-    </>,
-    <>
-      {when ? <>On <b>{when}</b>, the</> : <>When upvoting closes, the</>} <b>{fieldSize} places with the most upvotes</b> move on.
-    </>,
-    <>
-      Those {fieldSize} go <b>head to head</b>, two at a time. You pick the winner of each matchup.
-    </>,
-    <>
-      The last place standing is <b>Charlotte&apos;s Best</b>.
-    </>,
-  ];
-  return (
-    <section className="panel flex flex-col gap-3 p-5" aria-labelledby="how">
-      <h2 id="how" className="display text-2xl">
-        How it works
-      </h2>
-      <ol className="flex flex-col gap-3">
-        {steps.map((s, i) => (
-          <li key={i} className="flex gap-3 text-base">
-            <span className="display text-xl text-accent">{i + 1}</span>
-            <span>{s}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
