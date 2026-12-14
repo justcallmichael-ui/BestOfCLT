@@ -8,6 +8,12 @@ export function Footer() {
         <a href={brand.igUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
           Follow {brand.presentedBy} for updates
         </a>
+        <p className="text-center text-sm text-muted">
+          Looking for a condo?{" "}
+          <a href="https://charlottecondos.com" target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
+            Check out CharlotteCondos.com
+          </a>
+        </p>
       </div>
     </footer>
   );
