@@ -9,7 +9,7 @@ import {
   type NominateResult,
 } from "@/lib/client/api";
 import { instagramUrl, useTournament } from "@/lib/client/hooks";
-import { isNoIg } from "@/lib/handles";
+import { isNoIg, normalizeHandle } from "@/lib/handles";
 import { VOTES_PER_VOTER } from "@/lib/config";
 import Link from "next/link";
 import { StoryButton } from "./share/StoryButton";
@@ -47,8 +47,7 @@ export function NominatePanel({
   const [pending, setPending] = useState<Set<string>>(new Set());
 
   const [handle, setHandle] = useState("");
-  const [noIg, setNoIg] = useState(false);
-  const [placeName, setPlaceName] = useState("");
+  const [handle2, setHandle2] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formResult, setFormResult] = useState<{ text: string; good: boolean } | null>(null);
 
@@ -167,16 +166,26 @@ export function NominatePanel({
 
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
-    if (submitting || (noIg ? !placeName.trim() : !handle.trim())) return;
+    if (submitting || !handle.trim() || !handle2.trim()) return;
+    const a = normalizeHandle(handle);
+    const b = normalizeHandle(handle2);
+    if (!a) {
+      setFormResult(RESULT_TEXT.invalid_handle);
+      return;
+    }
+    if (a !== b) {
+      setFormResult({ text: "The two handles don't match. Check the spelling and try again.", good: false });
+      return;
+    }
     setSubmitting(true);
     setFormResult(null);
     try {
-      const r = await (noIg ? api.nominate(slug, "", placeName.trim(), true) : api.nominate(slug, handle.trim()));
+      const r = await api.nominate(slug, a);
       const msg = RESULT_TEXT[r.result] ?? { text: "Done.", good: true };
       setFormResult(msg);
       if (r.result === "created_pending" || r.result === "upvoted" || r.result === "already_upvoted") {
         setHandle("");
-        setPlaceName("");
+        setHandle2("");
       }
       if (r.result === "upvoted" || r.result === "created_pending") load();
     } catch (e) {
@@ -339,54 +348,48 @@ export function NominatePanel({
           Add a place
         </h2>
         <p className="mt-2 text-muted">
-          Paste its Instagram handle or profile link. Only local Charlotte area {category} spots, no national chains.
+          An Instagram handle is required. Copy it from the place&apos;s Instagram profile, then type it again to confirm. Only local Charlotte area {category} spots, no national chains.
         </p>
         <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
-          {noIg ? (
-            <div>
-              <label htmlFor="pname" className="mb-1 block font-semibold">
-                Place name
-              </label>
-              <input
-                id="pname"
-                value={placeName}
-                onChange={(e) => setPlaceName(e.target.value)}
-                placeholder="Name as people know it"
-                maxLength={80}
-                autoComplete="off"
-                required
-                className="field"
-              />
-            </div>
-          ) : (
-            <div>
-              <label htmlFor="handle" className="mb-1 block font-semibold">
-                Instagram handle or profile link
-              </label>
-              <input
-                id="handle"
-                value={handle}
-                onChange={(e) => setHandle(e.target.value)}
-                placeholder="@name or instagram.com/name"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                autoComplete="off"
-                inputMode="url"
-                required
-                className="field"
-              />
-            </div>
-          )}
-          <button type="submit" className="btn btn-primary" disabled={submitting || closed || (noIg ? !placeName.trim() : !handle.trim())}>
+          <div>
+            <label htmlFor="handle" className="mb-1 block font-semibold">
+              Instagram handle or profile link
+            </label>
+            <input
+              id="handle"
+              value={handle}
+              onChange={(e) => setHandle(e.target.value)}
+              placeholder="@name or instagram.com/name"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete="off"
+              inputMode="url"
+              required
+              className="field"
+            />
+          </div>
+          <div>
+            <label htmlFor="handle2" className="mb-1 block font-semibold">
+              Type the Instagram handle again
+            </label>
+            <input
+              id="handle2"
+              value={handle2}
+              onChange={(e) => setHandle2(e.target.value)}
+              onPaste={(e) => e.preventDefault()}
+              placeholder="Same handle, typed again"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete="off"
+              inputMode="url"
+              required
+              className="field"
+            />
+          </div>
+          <button type="submit" className="btn btn-primary" disabled={submitting || closed || !handle.trim() || !handle2.trim()}>
             {submitting ? "Adding..." : "Add this place"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setNoIg((v) => !v)}
-            className="mx-auto text-xs text-muted underline underline-offset-2"
-          >
-            {noIg ? "Has Instagram? Add by handle" : "No Instagram? Add by name"}
           </button>
           <div aria-live="polite">
             {formResult ? (

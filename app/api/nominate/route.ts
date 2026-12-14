@@ -14,7 +14,11 @@ export async function POST(req: Request) {
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return jsonWithVoter({ error: "bad_request" }, { status: 400 }, voter);
 
-  const r = await nominate({ ...parsed.data, voterId: voter.voterId, ipHash: voter.ipHash });
+  // Every place needs a real Instagram handle. Places without one can only be added in admin.
+  if (parsed.data.noInstagram || !parsed.data.handle.trim()) {
+    return jsonWithVoter({ error: "invalid_handle", result: "invalid_handle" }, { status: 400 }, voter);
+  }
+  const r = await nominate({ ...parsed.data, noInstagram: false, voterId: voter.voterId, ipHash: voter.ipHash });
   switch (r.kind) {
     case "created_pending":
     case "upvoted":
