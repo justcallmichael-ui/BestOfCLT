@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { brand } from "@/lib/config";
 import { Footer } from "@/components/Footer";
+import { SponsorBar } from "@/components/SponsorBar";
 
 const description = `${brand.slogan} Vote head to head for the best local spots in Charlotte. Presented by ${brand.presentedBy}.`;
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
             </div>
           </header>
+          <SponsorBar />
           <main id="main" className="flex-1">
             {children}
           </main>
