@@ -457,7 +457,31 @@ async function advanceInTx(t: Db, now: Date): Promise<AdvanceResult[]> {
  */
 export async function advanceDueRounds(now: Date, dbArg?: Db): Promise<AdvanceResult[]> {
   const db = dbArg ?? getDb();
+  await autoStartDueBrackets(now, db);
   return db.tx((t) => advanceInTx(t, now));
+}
+
+/**
+ * When upvoting closes, the bracket starts by itself: seeding locks and round one opens at the
+ * close time, one round per 24 hours. Safe to call on every request; only one caller wins.
+ */
+export async function autoStartDueBrackets(now: Date, db: Db): Promise<string[]> {
+  const due = await db.query<{ id: string; nominations_close_at: unknown }>(
+    `select id, nominations_close_at from tournaments
+     where status = 'nominations' and nominations_close_at is not null and nominations_close_at <= $1::timestamptz`,
+    [now.toISOString()],
+  );
+  const started: string[] = [];
+  for (const t of due) {
+    try {
+      await lockSeedingAndStart(t.id, now, new Date(t.nominations_close_at as string | Date), db, "fast");
+      started.push(t.id);
+    } catch (e) {
+      // Another request started it first, or there is nothing to seed yet.
+      console.error("autoStartDueBrackets", t.id, e instanceof Error ? e.message : e);
+    }
+  }
+  return started;
 }
 
 /**
