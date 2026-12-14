@@ -294,3 +294,8 @@ body {
 .text-accent {
   color: #c4201b;
 }
+
+@keyframes sponsorfade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
