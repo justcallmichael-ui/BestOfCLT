@@ -224,7 +224,7 @@ export function NominatePanel({
         <>
           <h1 className="display text-4xl">Nominate</h1>
           <p className="mt-3 text-lg text-muted">
-            Local {category} places only. No national chains.
+            Greater Charlotte area {category} places only. No national chains.
           </p>
         </>
       )}
@@ -387,7 +387,7 @@ export function NominatePanel({
               <b>Type their handle to confirm</b>, so we know it&apos;s right.
             </li>
             <li>
-              <b>Local {category} spots only.</b> No national chains.
+              <b>Greater Charlotte area {category} spots only.</b> No national chains.
             </li>
           </ol>
         </div>
