@@ -6,6 +6,7 @@ import { fmtDate, toLocalInput } from "@/components/admin/format";
 import { ActionButton } from "@/components/admin/ui";
 import { DelayForm, StartBracketForm } from "@/components/admin/RoundTools";
 import { SetCloseTime } from "@/components/admin/SetCloseTime";
+import { SetFieldSize } from "@/components/admin/SetFieldSize";
 import { nextNoonEastern } from "@/lib/services/schedule";
 import { listTournaments } from "@/lib/services/admin";
 
@@ -54,6 +55,9 @@ export default async function Dashboard() {
                 current={t.nominations_close_at ? toLocalInput(t.nominations_close_at) : ""}
                 currentIso={t.nominations_close_at ? new Date(t.nominations_close_at).toISOString() : null}
               />
+            )}
+            {(t.status === "draft" || t.status === "nominations") && (
+              <SetFieldSize tournamentId={t.id} current={Number(t.field_size)} />
             )}
             {t.status === "nominations" && (
               <StartBracketForm tournamentId={t.id} defaultStart={startFor(t.nominations_close_at)} />
