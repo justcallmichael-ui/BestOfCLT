@@ -34,22 +34,25 @@ export async function nextMatchup(slug: string, voterId: string, now: Date = new
       and not exists (select 1 from votes v where v.matchup_id = m.id and v.voter_id = $2)`;
   const params = [t.id, voterId, now.toISOString()];
 
-  const [nx] = await db.query<{ at: Date | string | null }>(
-    `select min(m.opens_at) as at from matchups m join rounds r on r.id = m.round_id
-     where r.tournament_id = $1 and m.status = 'scheduled' and m.opens_at > $2::timestamptz`,
-    [t.id, now.toISOString()],
-  );
+  // The three lookups do not depend on each other, so they run at the same time.
+  const [nxRows, cRows, mRows] = await Promise.all([
+    db.query<{ at: Date | string | null }>(
+      `select min(m.opens_at) as at from matchups m join rounds r on r.id = m.round_id
+       where r.tournament_id = $1 and m.status = 'scheduled' and m.opens_at > $2::timestamptz`,
+      [t.id, now.toISOString()],
+    ),
+    db.query<{ n: number | string }>(`select count(*) as n ${base}`, params),
+    db.query<{ id: string; round_name: string; closes_at: Date | string; a: string; b: string; votes_a: number | string; votes_b: number | string }>(
+      `select m.id, r.name as round_name, m.closes_at, m.entrant_a_id as a, m.entrant_b_id as b, m.votes_a, m.votes_b ${base}
+       order by random() limit 1`,
+      params,
+    ),
+  ]);
+  const nx = nxRows[0];
   const nextOpensAt = nx?.at ? new Date(nx.at).toISOString() : null;
-
-  const [c] = await db.query<{ n: number | string }>(`select count(*) as n ${base}`, params);
-  const remaining = Number(c?.n ?? 0);
+  const remaining = Number(cRows[0]?.n ?? 0);
   if (remaining === 0) return { kind: "ok", matchup: null, remaining: 0, nextOpensAt };
-
-  const [m] = await db.query<{ id: string; round_name: string; closes_at: Date | string; a: string; b: string; votes_a: number | string; votes_b: number | string }>(
-    `select m.id, r.name as round_name, m.closes_at, m.entrant_a_id as a, m.entrant_b_id as b, m.votes_a, m.votes_b ${base}
-     order by random() limit 1`,
-    params,
-  );
+  const m = mRows[0];
   if (!m) return { kind: "ok", matchup: null, remaining: 0, nextOpensAt };
 
   const ents = await db.query<{ id: string; ig_handle: string; display_name: string; seed: number | null }>(
@@ -154,14 +157,18 @@ export type VoteWithNextResult =
  * (also when the vote was a repeat) so the client needs one request per vote.
  */
 export async function castVoteWithNext(input: Parameters<typeof castVote>[0]): Promise<VoteWithNextResult> {
-  const r = await castVote(input);
+  // The tournament lookup only needs the matchup id, so it runs alongside the vote.
+  const [r, slugRows] = await Promise.all([
+    castVote(input),
+    getDb().query<{ slug: string }>(
+      `select t.slug from matchups m join rounds r on r.id = m.round_id join tournaments t on t.id = r.tournament_id
+       where m.id = $1`,
+      [input.matchupId],
+    ),
+  ]);
   if (r.kind !== "ok" && r.kind !== "already") return r;
   const empty: NextPayload = { matchup: null, remaining: 0, nextOpensAt: null };
-  const [row] = await getDb().query<{ slug: string }>(
-    `select t.slug from matchups m join rounds r on r.id = m.round_id join tournaments t on t.id = r.tournament_id
-     where m.id = $1`,
-    [input.matchupId],
-  );
+  const row = slugRows[0];
   if (!row) return { ...r, next: empty };
   const n = await nextMatchup(row.slug, input.voterId, input.now ?? new Date());
   const next: NextPayload =
