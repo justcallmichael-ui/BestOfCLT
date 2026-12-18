@@ -40,6 +40,7 @@ export default async function Dashboard() {
               <div>Approved: <b>{t.approved_count}</b></div>
               <div>Pending: <b>{t.pending_count}</b></div>
               <div>Total upvotes: <b>{t.total_upvotes}</b></div>
+              <div>People who upvoted: <b>{t.upvoter_count}</b></div>
               <div>Total votes: <b>{t.total_votes}</b></div>
               <div className="col-span-2">Current round: <b>{t.current_round ?? "none"}</b></div>
               <div className="col-span-2">Nominations close: <b>{fmtDate(t.nominations_close_at)}</b></div>

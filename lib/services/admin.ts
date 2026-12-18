@@ -56,6 +56,7 @@ export interface TournamentSummary extends TournamentRow {
   approved_count: number;
   pending_count: number;
   total_upvotes: number;
+  upvoter_count: number;
   total_votes: number;
   current_round: string | null;
 }
@@ -66,6 +67,7 @@ export async function listTournaments(): Promise<TournamentSummary[]> {
       (select count(*)::int from entrants e where e.tournament_id = t.id and e.status = 'approved') as approved_count,
       (select count(*)::int from entrants e where e.tournament_id = t.id and e.status = 'pending') as pending_count,
       (select count(*)::int from upvotes u join entrants e on e.id = u.entrant_id where e.tournament_id = t.id) as total_upvotes,
+      (select count(distinct u.voter_id)::int from upvotes u join entrants e on e.id = u.entrant_id where e.tournament_id = t.id) as upvoter_count,
       (select count(*)::int from votes v join matchups m on m.id = v.matchup_id join rounds r on r.id = m.round_id
         where r.tournament_id = t.id and not v.excluded) as total_votes,
       (select r.name from rounds r where r.tournament_id = t.id and r.status = 'open' order by r.number limit 1) as current_round

@@ -26,15 +26,20 @@ let readyFor: unknown = null;
 async function ensureTable(): Promise<void> {
   const db = getDb();
   if (readyFor === db) return;
-  await db.query(
-    `create table if not exists entrant_logos (
-       ig_handle text primary key,
-       content_type text,
-       data_base64 text,
-       fetched_at timestamptz not null default now()
-     )`,
-  );
-  await db.query(`alter table entrant_logos enable row level security`);
+  // Check first with a plain read. The create and the row level security change take locks,
+  // and on Cloudflare every request has its own client, so running them each time piles up.
+  const [found] = await db.query<{ t: string | null }>(`select to_regclass('public.entrant_logos')::text as t`);
+  if (!found?.t) {
+    await db.query(
+      `create table if not exists entrant_logos (
+         ig_handle text primary key,
+         content_type text,
+         data_base64 text,
+         fetched_at timestamptz not null default now()
+       )`,
+    );
+    await db.query(`alter table entrant_logos enable row level security`);
+  }
   readyFor = db;
 }
 
