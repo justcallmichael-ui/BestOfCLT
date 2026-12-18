@@ -7,7 +7,6 @@ import { useTournament } from "@/lib/client/hooks";
 import { brand } from "@/lib/config";
 import { formatWhen } from "@/lib/client/time";
 import { Countdown } from "./Countdown";
-import { atHandle, isNoIg } from "@/lib/handles";
 import { PlaceLogo } from "./PlaceLogo";
 import { ErrorBlock, LoadingBlock } from "./Status";
 import { ShareBar } from "./share/ShareBar";
@@ -464,7 +463,7 @@ function VoteCard({
 }) {
   const highlighted = state === "lean" || state === "picked";
   const tint = state === "picked" ? 26 : Math.round(8 + 18 * progress);
-  const label = `Vote for ${entrant.displayName}${isNoIg(entrant.igHandle) ? "" : `, ${atHandle(entrant.igHandle)}`}${entrant.seed ? `, ${seedLine(entrant.seed)} seed, number ${entrant.seed} overall` : ""}`;
+  const label = `Vote for ${entrant.displayName}${entrant.seed ? `, ${seedLine(entrant.seed)} seed, number ${entrant.seed} overall` : ""}`;
 
   return (
     <button
@@ -499,7 +498,6 @@ function VoteCard({
           {entrant.seed ? (
             <span className="whitespace-nowrap text-sm font-semibold text-muted">#{entrant.seed} overall</span>
           ) : null}
-          <span className="min-w-0 break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
         </span>
       </span>
       {percent !== null || state === "picked" || progress > 0 ? (
