@@ -150,7 +150,8 @@ function Results({ list, heading = "Latest results" }: { list: MatchupCard[]; he
 
 function BracketPhase({ data, base, slug }: { data: TournamentState; base: string; slug: string }) {
   const live = data.live.length > 0;
-  const upNext = data.upNext.length > 0 ? (
+  // While voting is live the swipe card is the page; the Up next list only shows between rounds.
+  const upNext = !live && data.upNext.length > 0 ? (
     <section className="panel flex flex-col gap-4 p-5" aria-labelledby="upnext">
       <h2 id="upnext" className="display text-3xl">
         Up next
