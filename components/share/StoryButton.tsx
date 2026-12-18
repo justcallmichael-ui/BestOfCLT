@@ -1,5 +1,6 @@
 "use client";
 
+import { brand } from "@/lib/config";
 import { useState } from "react";
 import { copyText } from "./CopyButton";
 
@@ -25,7 +26,7 @@ export function StoryButton({ entrantId, handle, url, title, label = "Add to you
       copied = false;
     }
     const steps = copied
-      ? "Link copied. In your story tap the sticker button, pick Link, paste it, and set the text to Vote for us."
+      ? "Link copied. In your story tap the sticker button, pick Link, paste it, and set the text to Vote for us. Then tag @" + brand.igHandle + " so we can share your story."
       : "In your story tap the sticker button, pick Link, and add this page's link.";
     setMsg(steps);
     try {
@@ -60,7 +61,7 @@ export function StoryButton({ entrantId, handle, url, title, label = "Add to you
     const ok = await copyText(new URL(url, window.location.origin).toString());
     setMsg(
       ok
-        ? "Link copied. Now open your story, tap the sticker button, pick Link, paste it, and set the text to Vote for us."
+        ? "Link copied. Now open your story, tap the sticker button, pick Link, paste it, and set the text to Vote for us. Then tag @" + brand.igHandle + " so we can share your story."
         : "Could not copy the link. Press and hold the page address to copy it.",
     );
   }
@@ -92,7 +93,7 @@ export function StoryButton({ entrantId, handle, url, title, label = "Add to you
         </button>
       </span>
       <span aria-live="polite" className="max-w-xs text-sm text-muted">
-        {msg ?? "Tap Copy link, then in your story tap the sticker button, pick Link, paste it, and set the text to Vote for us."}
+        {msg ?? "Tap Copy link, then in your story tap the sticker button, pick Link, paste it, and set the text to Vote for us. Then tag @" + brand.igHandle + " so we can share your story."}
       </span>
     </span>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorMessage, type BracketMatchup, type BracketRound, type Entrant } from "@/lib/client/api";
 import { prefersReducedMotion, useRefreshAt, useScoresRefresh } from "@/lib/client/hooks";
@@ -240,7 +241,9 @@ function Slot({ e, votes, winner, lost, empty = "TBD" }: { e: Entrant | null; vo
     );
   }
   return (
-    <div
+    <Link
+      href={`/p/${encodeURIComponent(e.igHandle)}`}
+      aria-label={`${e.displayName}: open the place page and get a story graphic`}
       className={`flex min-h-12 items-center gap-2 border-l-4 px-3 py-2 ${
         winner ? "border-accent bg-accent text-accent-ink" : lost ? "border-transparent bg-panel-2 text-muted grayscale" : "border-transparent"
       }`}
@@ -261,6 +264,6 @@ function Slot({ e, votes, winner, lost, empty = "TBD" }: { e: Entrant | null; vo
       ) : null}
       {winner ? <span className="sr-only">Winner</span> : null}
       {lost ? <span className="sr-only">Eliminated</span> : null}
-    </div>
+    </Link>
   );
 }

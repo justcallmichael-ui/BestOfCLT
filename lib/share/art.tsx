@@ -521,6 +521,7 @@ export function EntrantArt({ v, format }: { v: EntrantShare; format: "story" | "
           {nominating ? "Takes 5 seconds. No signup." : "Takes 5 seconds."}
         </div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 36, color: p.muted }}>{`${host}/p/${v.entrant.igHandle}`}</div>
+        <div style={{ display: "flex", marginTop: 24, fontSize: 40, color: p.accent }}>{`Tag ${atHandle(brand.igHandle)}`}</div>
       </div>
     </Frame>
   );
