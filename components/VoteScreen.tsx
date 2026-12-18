@@ -19,7 +19,7 @@ type Entrant = Matchup["a"];
 
 const THRESHOLD = 55;
 const MAX_DRAG = 170;
-const SPLIT_MS = 1600;
+const SPLIT_MS = 800;
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
