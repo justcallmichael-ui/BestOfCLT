@@ -21,7 +21,12 @@ export type NextResult =
  * `remaining` counts open matchups the voter has not voted on, including the one returned.
  * `nextOpensAt` is the earliest future opens_at among scheduled matchups of the tournament.
  */
-export async function nextMatchup(slug: string, voterId: string, now: Date = new Date()): Promise<NextResult> {
+export async function nextMatchup(
+  slug: string,
+  voterId: string,
+  now: Date = new Date(),
+  excludeIds: string[] = [],
+): Promise<NextResult> {
   const db = getDb();
   const [t] = await db.query<{ id: string }>(`select id from tournaments where slug = $1`, [slug]);
   if (!t) return { kind: "not_found" };
@@ -31,8 +36,9 @@ export async function nextMatchup(slug: string, voterId: string, now: Date = new
     join rounds r on r.id = m.round_id
     where r.tournament_id = $1 and m.status = 'open' and m.closes_at > $3::timestamptz
       and m.entrant_a_id is not null and m.entrant_b_id is not null and m.winner_id is null
-      and not exists (select 1 from votes v where v.matchup_id = m.id and v.voter_id = $2)`;
-  const params = [t.id, voterId, now.toISOString()];
+      and not exists (select 1 from votes v where v.matchup_id = m.id and v.voter_id = $2)
+      and m.id <> all($4::uuid[])`;
+  const params = [t.id, voterId, now.toISOString(), excludeIds];
 
   // The three lookups do not depend on each other, so they run at the same time.
   const [nxRows, cRows, mRows] = await Promise.all([
@@ -156,7 +162,9 @@ export type VoteWithNextResult =
  * Records the vote, then computes the voter's next matchup in the same request
  * (also when the vote was a repeat) so the client needs one request per vote.
  */
-export async function castVoteWithNext(input: Parameters<typeof castVote>[0]): Promise<VoteWithNextResult> {
+export async function castVoteWithNext(
+  input: Parameters<typeof castVote>[0] & { skipNext?: boolean },
+): Promise<VoteWithNextResult> {
   // The tournament lookup only needs the matchup id, so it runs alongside the vote.
   const [r, slugRows] = await Promise.all([
     castVote(input),
@@ -168,6 +176,8 @@ export async function castVoteWithNext(input: Parameters<typeof castVote>[0]): P
   ]);
   if (r.kind !== "ok" && r.kind !== "already") return r;
   const empty: NextPayload = { matchup: null, remaining: 0, nextOpensAt: null };
+  // The client already prefetched its next card, so it asks us to skip the lookup.
+  if (input.skipNext) return { ...r, next: empty };
   const row = slugRows[0];
   if (!row) return { ...r, next: empty };
   const n = await nextMatchup(row.slug, input.voterId, input.now ?? new Date());

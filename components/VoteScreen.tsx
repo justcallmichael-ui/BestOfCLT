@@ -19,7 +19,8 @@ type Entrant = Matchup["a"];
 
 const THRESHOLD = 55;
 const MAX_DRAG = 170;
-const SPLIT_MS = 800;
+const SPLIT_MS = 450;
+const PAUSE_MS = 350;
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -102,6 +103,26 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
     };
   }, [slug, firstTry]);
 
+  // The next card is fetched while the current one is on screen, so a swipe never waits on the server.
+  const seen = useRef<string[]>([]);
+  const prefetched = useRef<{ forId: string; promise: Promise<NextMatchup> } | null>(null);
+
+  const startPrefetch = useCallback(
+    (currentId: string) => {
+      if (prefetched.current?.forId === currentId) return prefetched.current.promise;
+      if (!seen.current.includes(currentId)) seen.current.push(currentId);
+      const promise = api.nextMatchup(slug, seen.current.slice(-60));
+      promise.catch(() => {});
+      prefetched.current = { forId: currentId, promise };
+      return promise;
+    },
+    [slug],
+  );
+
+  useEffect(() => {
+    if (phase === "voting" && matchup) startPrefetch(matchup.id);
+  }, [phase, matchup, startPrefetch]);
+
   const castVote = useCallback(
     async (choice: Choice) => {
       if (phase !== "voting" || !matchup) return;
@@ -111,24 +132,26 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
       setNotice(null);
       setDrag(0);
       setDragging(false);
-      const startedAt = Date.now();
-      let next: NextMatchup | null = null;
+      const nextPromise = startPrefetch(id);
+      const votePromise = api.vote(id, choice, true);
+      const failed = (e: unknown) => e instanceof ApiError && (e.status === 409 || e.status === 429);
       try {
-        const r = await api.vote(id, choice);
+        // Show the result only if it arrives within the short pause; the next card never waits for it.
+        const r = await Promise.race([votePromise, sleep(PAUSE_MS).then(() => null)]);
         if (!alive.current) return;
-        next = r.next ?? null;
-        setSplit({ a: r.votesA, b: r.votesB });
-        await sleep(Math.max(0, SPLIT_MS - (Date.now() - startedAt)));
+        if (r) setSplit({ a: r.votesA, b: r.votesB });
+        await sleep(r ? SPLIT_MS : 0);
       } catch (e) {
         if (!alive.current) return;
-        if (e instanceof ApiError && (e.status === 409 || e.status === 429)) {
+        if (failed(e)) {
           setNotice(
-            e.status === 409
+            (e as ApiError).status === 409
               ? "That game just closed. Loading what is next."
               : "Too many votes from your connection. Loading what is next.",
           );
           await sleep(1200);
         } else {
+          prefetched.current = null;
           setNotice("Your vote did not go through. Check your connection and try again.");
           setPicked(null);
           setPhase("voting");
@@ -136,14 +159,25 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
         }
       }
       if (!alive.current) return;
-      if (next) {
-        setNotice(null);
-        applyNext(next);
-      } else {
+      // A vote that is still in flight can fail after the next card is up.
+      void votePromise.catch((e) => {
+        if (!alive.current || (e instanceof ApiError && e.status === 409)) return;
+        setNotice(
+          failed(e)
+            ? "Too many votes from your connection."
+            : "Your last vote did not go through. Check your connection.",
+        );
+      });
+      try {
+        const n = await nextPromise;
+        if (!alive.current) return;
+        setNotice((cur) => (cur && cur.startsWith("Your last") ? cur : null));
+        applyNext(n);
+      } catch {
         await loadNext();
       }
     },
-    [phase, matchup, loadNext, applyNext],
+    [phase, matchup, loadNext, applyNext, startPrefetch],
   );
 
   useEffect(() => {

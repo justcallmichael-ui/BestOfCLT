@@ -2,7 +2,7 @@ import { z } from "zod";
 import { jsonWithVoter, resolveVoter } from "@/lib/voter";
 import { castVoteWithNext } from "@/lib/services/voting";
 
-const body = z.object({ matchupId: z.string().uuid(), choice: z.enum(["a", "b"]) });
+const body = z.object({ matchupId: z.string().uuid(), choice: z.enum(["a", "b"]), skipNext: z.boolean().optional() });
 
 export async function POST(req: Request) {
   const voter = await resolveVoter(req);

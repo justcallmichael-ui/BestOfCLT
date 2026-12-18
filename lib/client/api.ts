@@ -218,11 +218,14 @@ export const api = {
       method: "DELETE",
       body: { entrantId },
     }),
-  nextMatchup: (slug: string) => request<NextMatchup>(`/api/t/${enc(slug)}/next`),
-  vote: (matchupId: string, choice: "a" | "b") =>
+  nextMatchup: (slug: string, exclude: string[] = []) =>
+    request<NextMatchup>(
+      `/api/t/${enc(slug)}/next${exclude.length ? `?exclude=${exclude.join(",")}` : ""}`,
+    ),
+  vote: (matchupId: string, choice: "a" | "b", skipNext = false) =>
     request<VoteResponse>("/api/vote", {
       method: "POST",
-      body: { matchupId, choice },
+      body: { matchupId, choice, ...(skipNext ? { skipNext: true } : {}) },
     }),
 };
 
