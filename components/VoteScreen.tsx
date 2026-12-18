@@ -337,7 +337,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
                 progress={leaning === side ? progress : 0}
                 disabled={phase !== "voting"}
                 pct={split ? pct(split[side], total) : null}
-                votes={split ? split[side] : null}
+                votes={split ? split[side] : side === "a" ? matchup.votesA : matchup.votesB}
                 waiting={phase === "sent" && !split}
                 onPick={() => void castVote(side)}
               />
@@ -459,14 +459,14 @@ function VoteCard({
   progress: number;
   disabled: boolean;
   pct: number | null;
-  votes: number | null;
+  votes: number;
   waiting: boolean;
   hint: "left" | "right";
   onPick: () => void;
 }) {
   const highlighted = state === "lean" || state === "picked";
   const tint = state === "picked" ? 26 : Math.round(8 + 18 * progress);
-  const label = `Vote for ${entrant.displayName}${entrant.seed ? `, ${seedLine(entrant.seed)} seed, number ${entrant.seed} overall` : ""}`;
+  const label = `Vote for ${entrant.displayName}${entrant.seed ? `, ${seedLine(entrant.seed)} seed` : ""}, ${votes} ${votes === 1 ? "vote" : "votes"}`;
 
   return (
     <button
@@ -498,9 +498,9 @@ function VoteCard({
           {entrant.seed ? (
             <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-base text-accent">{seedLine(entrant.seed)} seed</span>
           ) : null}
-          {entrant.seed ? (
-            <span className="whitespace-nowrap text-sm font-semibold text-muted">#{entrant.seed} overall</span>
-          ) : null}
+          <span className="whitespace-nowrap text-sm font-semibold text-muted">
+            {votes} {votes === 1 ? "vote" : "votes"}
+          </span>
         </span>
       </span>
       {percent !== null || state === "picked" || progress > 0 ? (
@@ -511,9 +511,6 @@ function VoteCard({
             </span>
           ) : waiting && state === "picked" ? (
             <span className="display text-2xl text-muted" aria-hidden="true">...</span>
-          ) : null}
-          {percent !== null && votes !== null ? (
-            <span className="text-sm font-bold text-muted">{votes} {votes === 1 ? "vote" : "votes"}</span>
           ) : null}
           <span
             aria-hidden="true"

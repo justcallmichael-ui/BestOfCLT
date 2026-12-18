@@ -100,6 +100,8 @@ export type NextMatchup = {
     id: string;
     roundName: string;
     closesAt: string;
+    votesA: number;
+    votesB: number;
     a: Entrant;
     b: Entrant;
   } | null;

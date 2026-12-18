@@ -63,7 +63,7 @@ export default async function EntrantPage({ params }: Props) {
       <div className="flex flex-col gap-6">
         <div>
           <p className="display inline-block rounded-md bg-accent px-2 py-1 text-base text-accent-ink">
-            {entrant.seed != null ? `${seedLine(entrant.seed)} seed, #${entrant.seed} overall` : tournament.category}
+            {entrant.seed != null ? `${seedLine(entrant.seed)} seed` : tournament.category}
           </p>
           <h1 className="display mt-3 text-5xl sm:text-6xl">{entrant.displayName}</h1>
           {isNoIg(entrant.igHandle) ? null : (

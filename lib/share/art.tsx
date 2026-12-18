@@ -427,7 +427,7 @@ export function EntrantArt({ v, format }: { v: EntrantShare; format: "story" | "
           {name}
         </div>
         <div style={{ display: "flex", marginTop: 14, fontSize: 38, color: p.muted }}>
-          {`${atHandle(v.entrant.igHandle)}${v.entrant.seed != null ? `${v.entrant.igHandle.startsWith("noig-") ? "" : "  ·  "}${seedLine(v.entrant.seed)} seed, #${v.entrant.seed} overall` : ""}`}
+          {`${atHandle(v.entrant.igHandle)}${v.entrant.seed != null ? `${v.entrant.igHandle.startsWith("noig-") ? "" : "  ·  "}${seedLine(v.entrant.seed)} seed` : ""}`}
         </div>
         <div
           style={{
@@ -467,7 +467,7 @@ export function EntrantArt({ v, format }: { v: EntrantShare; format: "story" | "
           {name}
         </div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 40, color: p.muted }}>
-          {`${atHandle(v.entrant.igHandle)}${v.entrant.seed != null ? `${v.entrant.igHandle.startsWith("noig-") ? "" : "  ·  "}${seedLine(v.entrant.seed)} seed, #${v.entrant.seed} overall` : ""}`}
+          {`${atHandle(v.entrant.igHandle)}${v.entrant.seed != null ? `${v.entrant.igHandle.startsWith("noig-") ? "" : "  ·  "}${seedLine(v.entrant.seed)} seed` : ""}`}
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 60 }}>

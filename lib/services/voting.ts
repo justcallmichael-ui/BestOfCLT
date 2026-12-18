@@ -7,6 +7,8 @@ export type NextMatchup = {
   id: string;
   roundName: string;
   closesAt: string;
+  votesA: number;
+  votesB: number;
   a: VoteEntrant;
   b: VoteEntrant;
 };
@@ -43,8 +45,8 @@ export async function nextMatchup(slug: string, voterId: string, now: Date = new
   const remaining = Number(c?.n ?? 0);
   if (remaining === 0) return { kind: "ok", matchup: null, remaining: 0, nextOpensAt };
 
-  const [m] = await db.query<{ id: string; round_name: string; closes_at: Date | string; a: string; b: string }>(
-    `select m.id, r.name as round_name, m.closes_at, m.entrant_a_id as a, m.entrant_b_id as b ${base}
+  const [m] = await db.query<{ id: string; round_name: string; closes_at: Date | string; a: string; b: string; votes_a: number | string; votes_b: number | string }>(
+    `select m.id, r.name as round_name, m.closes_at, m.entrant_a_id as a, m.entrant_b_id as b, m.votes_a, m.votes_b ${base}
      order by random() limit 1`,
     params,
   );
@@ -66,6 +68,8 @@ export async function nextMatchup(slug: string, voterId: string, now: Date = new
       id: m.id,
       roundName: m.round_name,
       closesAt: new Date(m.closes_at).toISOString(),
+      votesA: Number(m.votes_a),
+      votesB: Number(m.votes_b),
       a: toE(m.a),
       b: toE(m.b),
     },
