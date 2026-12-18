@@ -8,8 +8,12 @@ export function ScoresNote({ asOf }: { asOf: string | null | undefined }) {
     ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(d)
     : null;
   return (
-    <p className="text-sm text-muted">
-      Scores update every 10 minutes.{time ? ` Last update ${time}.` : ""}
-    </p>
+    <div className="flex flex-col gap-1 text-sm text-muted">
+      <p>
+        The red number on the left is the seed (1 to 16). The number on the right is the votes that place has in this
+        round. Votes start over at 0 in each new round.
+      </p>
+      <p>Votes update every 10 minutes.{time ? ` Last update ${time}.` : ""}</p>
+    </div>
   );
 }
