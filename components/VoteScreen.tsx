@@ -366,7 +366,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
           )}
         </div>
 
-        <Countdown to={matchup.closesAt} label="This game closes in" doneText="This game is closing" />
+        <Countdown to={matchup.closesAt} label="This round closes in" doneText="This round is closing" />
 
         {picked ? (
           <ShareBar
