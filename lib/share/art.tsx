@@ -14,6 +14,7 @@ import {
   type ShareDay,
   type ShareMatchup,
 } from "@/lib/share/posts";
+import { seedLine } from "@/lib/seed";
 
 export const SIZES = {
   story: { width: 1080, height: 1920 },
@@ -52,7 +53,7 @@ function SeedBadge({ seed, size, inverted }: { seed: number | null; size: number
         fontSize: Math.round(size * 0.5),
       }}
     >
-      {String(seed)}
+      {String(seedLine(seed))}
     </div>
   );
 }
@@ -293,7 +294,7 @@ function CompactSide({ e, align }: { e: PublicEntrant | null; align: "left" | "r
       }}
     >
       <div style={{ display: "flex", fontSize: nameSize(name, 40) - 4 }}>
-        {e && e.seed != null ? `${e.seed}  ${name}` : name}
+        {e && e.seed != null ? `${seedLine(e.seed)}  ${name}` : name}
       </div>
       <div style={{ display: "flex", fontSize: 28, color: p.muted, marginTop: 4 }}>
         {e ? atHandle(e.igHandle) : "to be decided"}
@@ -361,10 +362,10 @@ export function ResultsArt({ day }: { day: ShareDay }): ReactElement {
             >
               <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
                 <div style={{ display: "flex", fontSize: nameSize(w, 42), color: p.text }}>
-                  {r.winner.seed != null ? `${r.winner.seed}  ${w}` : w}
+                  {r.winner.seed != null ? `${seedLine(r.winner.seed)}  ${w}` : w}
                 </div>
                 <div style={{ display: "flex", fontSize: 28, color: p.muted, marginTop: 4 }}>
-                  {`def. ${r.loser.seed != null ? `${r.loser.seed}  ` : ""}${l}`}
+                  {`def. ${r.loser.seed != null ? `${seedLine(r.loser.seed)}  ` : ""}${l}`}
                 </div>
               </div>
               <div style={{ display: "flex", fontSize: 42, color: p.accent, flexShrink: 0, marginLeft: 20 }}>
@@ -402,7 +403,7 @@ export function EntrantArt({ v, format }: { v: EntrantShare; format: "story" | "
   const c = v.current;
   const opp = c?.opponent ?? null;
   const oppLine = c
-    ? `vs ${opp ? `${opp.seed != null ? `(${opp.seed}) ` : ""}${clip(opp.displayName, 30)}` : "TBD"}`
+    ? `vs ${opp ? `${opp.seed != null ? `(${seedLine(opp.seed)}) ` : ""}${clip(opp.displayName, 30)}` : "TBD"}`
     : "";
   if (!story) {
     return (
@@ -426,7 +427,7 @@ export function EntrantArt({ v, format }: { v: EntrantShare; format: "story" | "
           {name}
         </div>
         <div style={{ display: "flex", marginTop: 14, fontSize: 38, color: p.muted }}>
-          {`${atHandle(v.entrant.igHandle)}${v.entrant.seed != null ? `${v.entrant.igHandle.startsWith("noig-") ? "" : "  ·  "}Seed ${v.entrant.seed}` : ""}`}
+          {`${atHandle(v.entrant.igHandle)}${v.entrant.seed != null ? `${v.entrant.igHandle.startsWith("noig-") ? "" : "  ·  "}${seedLine(v.entrant.seed)} seed, #${v.entrant.seed} overall` : ""}`}
         </div>
         <div
           style={{
@@ -466,7 +467,7 @@ export function EntrantArt({ v, format }: { v: EntrantShare; format: "story" | "
           {name}
         </div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 40, color: p.muted }}>
-          {`${atHandle(v.entrant.igHandle)}${v.entrant.seed != null ? `${v.entrant.igHandle.startsWith("noig-") ? "" : "  ·  "}Seed ${v.entrant.seed}` : ""}`}
+          {`${atHandle(v.entrant.igHandle)}${v.entrant.seed != null ? `${v.entrant.igHandle.startsWith("noig-") ? "" : "  ·  "}${seedLine(v.entrant.seed)} seed, #${v.entrant.seed} overall` : ""}`}
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 60 }}>

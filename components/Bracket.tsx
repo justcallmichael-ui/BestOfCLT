@@ -8,6 +8,7 @@ import { atHandle } from "@/lib/handles";
 import { PlaceLogo } from "./PlaceLogo";
 import { ScoresNote } from "./ScoresNote";
 import { ErrorBlock, LoadingBlock } from "./Status";
+import { seedLine } from "@/lib/seed";
 
 const score = formatScore;
 
@@ -244,7 +245,7 @@ function Slot({ e, votes, winner, lost, empty = "TBD" }: { e: Entrant | null; vo
         winner ? "border-accent bg-accent text-accent-ink" : lost ? "border-transparent bg-panel-2 text-muted grayscale" : "border-transparent"
       }`}
     >
-      <span className={`display w-6 shrink-0 text-center text-base ${winner ? "" : "text-accent"}`}>{e.seed ?? ""}</span>
+      <span className={`display w-6 shrink-0 text-center text-base ${winner ? "" : "text-accent"}`}>{e.seed != null ? seedLine(e.seed) : ""}</span>
       <PlaceLogo handle={e.igHandle} name={e.displayName} size={24} />
       <span className="min-w-0 flex-1">
         <span className={`block truncate leading-tight ${winner ? "text-base font-extrabold" : "text-sm font-semibold"} ${lost ? "line-through decoration-[#3f3a34] decoration-[3px]" : ""}`}>

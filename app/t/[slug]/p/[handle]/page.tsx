@@ -15,6 +15,7 @@ import {
   getEntrantShareByHandle,
   type EntrantShare,
 } from "@/lib/share/posts";
+import { seedLine } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,7 @@ export default async function EntrantPage({ params }: Props) {
       <div className="flex flex-col gap-6">
         <div>
           <p className="display inline-block rounded-md bg-accent px-2 py-1 text-base text-accent-ink">
-            {entrant.seed != null ? `Seed ${entrant.seed}` : tournament.category}
+            {entrant.seed != null ? `${seedLine(entrant.seed)} seed, #${entrant.seed} overall` : tournament.category}
           </p>
           <h1 className="display mt-3 text-5xl sm:text-6xl">{entrant.displayName}</h1>
           {isNoIg(entrant.igHandle) ? null : (
@@ -88,7 +89,7 @@ export default async function EntrantPage({ params }: Props) {
               {open ? "Voting now" : "Up next"} · {current.matchup.roundName}
             </h2>
             <p className="display text-3xl">
-              vs {opp ? `${opp.seed != null ? `(${opp.seed}) ` : ""}${opp.displayName}` : "TBD"}
+              vs {opp ? `${opp.seed != null ? `(${seedLine(opp.seed)}) ` : ""}${opp.displayName}` : "TBD"}
             </p>
             {opp && !isNoIg(opp.igHandle) && <p className="text-muted">@{opp.igHandle}</p>}
             <p className="text-lg text-muted">

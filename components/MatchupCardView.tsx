@@ -2,6 +2,7 @@ import type { Entrant, MatchupCard } from "@/lib/client/api";
 import { formatScore, formatWhen } from "@/lib/client/time";
 import { atHandle } from "@/lib/handles";
 import { PlaceLogo } from "./PlaceLogo";
+import { seedLine } from "@/lib/seed";
 
 function Side({
   e,
@@ -27,7 +28,7 @@ function Side({
         winner ? "border-accent bg-accent text-accent-ink" : lost ? "border-transparent text-muted" : "border-transparent"
       }`}
     >
-      <span className={`display w-6 shrink-0 text-center text-base ${winner ? "" : "text-accent"}`}>{e.seed ?? ""}</span>
+      <span className={`display w-6 shrink-0 text-center text-base ${winner ? "" : "text-accent"}`}>{e.seed != null ? seedLine(e.seed) : ""}</span>
       <PlaceLogo handle={e.igHandle} name={e.displayName} size={32} />
       <span className="min-w-0 flex-1">
         <span className={`block truncate leading-tight ${winner ? "text-lg font-extrabold" : "text-base font-semibold"}`}>

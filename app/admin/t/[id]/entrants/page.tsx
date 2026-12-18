@@ -6,6 +6,7 @@ import { EntrantTools } from "@/components/admin/EntrantTools";
 import { assertUuid, requireAdminPage } from "@/components/admin/guard";
 import { AdminError } from "@/lib/admin-auth";
 import { getTournament, listEntrants, type EntrantStatus } from "@/lib/services/admin";
+import { seedLine } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export default async function EntrantsPage({
               </div>
               <div className="text-right text-sm">
                 <span className="rounded-full bg-neutral-200 px-2 py-1 font-semibold">{e.status}</span>
-                <p className="mt-1 text-neutral-600">{e.upvote_count} upvotes{e.seed ? ` · seed ${e.seed}` : ""}</p>
+                <p className="mt-1 text-neutral-600">{e.upvote_count} upvotes{e.seed ? ` · ${seedLine(e.seed)} seed, #${e.seed} overall` : ""}</p>
               </div>
             </div>
             <EntrantTools

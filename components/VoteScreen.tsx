@@ -11,6 +11,7 @@ import { atHandle, isNoIg } from "@/lib/handles";
 import { PlaceLogo } from "./PlaceLogo";
 import { ErrorBlock, LoadingBlock } from "./Status";
 import { ShareBar } from "./share/ShareBar";
+import { seedLine } from "@/lib/seed";
 
 type Choice = "a" | "b";
 type Phase = "loading" | "voting" | "sent" | "empty" | "error";
@@ -463,7 +464,7 @@ function VoteCard({
 }) {
   const highlighted = state === "lean" || state === "picked";
   const tint = state === "picked" ? 26 : Math.round(8 + 18 * progress);
-  const label = `Vote for ${entrant.displayName}${isNoIg(entrant.igHandle) ? "" : `, ${atHandle(entrant.igHandle)}`}${entrant.seed ? `, seed ${entrant.seed}` : ""}`;
+  const label = `Vote for ${entrant.displayName}${isNoIg(entrant.igHandle) ? "" : `, ${atHandle(entrant.igHandle)}`}${entrant.seed ? `, ${seedLine(entrant.seed)} seed, number ${entrant.seed} overall` : ""}`;
 
   return (
     <button
@@ -493,7 +494,10 @@ function VoteCard({
         <span className="display block max-w-full leading-tight [overflow-wrap:normal] [word-break:normal]" style={{ fontSize: nameFontSize(entrant.displayName) }}>{entrant.displayName}</span>
         <span className="flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1">
           {entrant.seed ? (
-            <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-base text-accent">#{entrant.seed} seed</span>
+            <span className="display whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-base text-accent">{seedLine(entrant.seed)} seed</span>
+          ) : null}
+          {entrant.seed ? (
+            <span className="whitespace-nowrap text-sm font-semibold text-muted">#{entrant.seed} overall</span>
           ) : null}
           <span className="min-w-0 break-all text-sm text-muted">{atHandle(entrant.igHandle)}</span>
         </span>
