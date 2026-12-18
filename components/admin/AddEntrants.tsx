@@ -73,10 +73,10 @@ export function AddEntrants({ tournamentId }: { tournamentId: string }) {
         }}
       >
         <h2 className="text-lg font-bold">Add one place</h2>
-        <Field label="Instagram handle or profile link">
+        <Field label="Instagram name (handle or profile link)">
           <input className={inputCls} value={handle} placeholder="@pizzaplace" autoCapitalize="none" onChange={(e) => setHandle(e.target.value)} />
         </Field>
-        <Field label="Name (optional)">
+        <Field label="Display name (optional, like House of Pizza CLT)">
           <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Btn big className="w-full" disabled={single.busy || !handle.trim()}>
