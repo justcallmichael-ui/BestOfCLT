@@ -36,7 +36,12 @@ function Side({
         </span>
         <span className={`block truncate text-xs ${winner ? "" : "text-muted"}`}>{atHandle(e.igHandle)}</span>
       </span>
-      {score !== null ? <span className="text-lg font-bold tabular-nums">{formatScore(score)}</span> : null}
+      {score !== null ? (
+        <span className="flex shrink-0 flex-col items-end leading-none">
+          <span className="text-lg font-bold tabular-nums">{formatScore(score)}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide opacity-70">votes</span>
+        </span>
+      ) : null}
       {winner ? <span className="sr-only">Winner</span> : null}
     </div>
   );

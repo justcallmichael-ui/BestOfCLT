@@ -253,7 +253,12 @@ function Slot({ e, votes, winner, lost, empty = "TBD" }: { e: Entrant | null; vo
         </span>
         <span className={`block truncate text-xs ${winner ? "" : "text-muted"}`}>{atHandle(e.igHandle)}</span>
       </span>
-      {votes ? <span className="text-sm font-bold tabular-nums">{votes}</span> : null}
+      {votes ? (
+        <span className="flex shrink-0 flex-col items-end leading-none">
+          <span className="text-base font-bold tabular-nums">{votes}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide opacity-70">votes</span>
+        </span>
+      ) : null}
       {winner ? <span className="sr-only">Winner</span> : null}
       {lost ? <span className="sr-only">Eliminated</span> : null}
     </div>

@@ -337,6 +337,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
                 progress={leaning === side ? progress : 0}
                 disabled={phase !== "voting"}
                 pct={split ? pct(split[side], total) : null}
+                votes={split ? split[side] : null}
                 waiting={phase === "sent" && !split}
                 onPick={() => void castVote(side)}
               />
@@ -447,6 +448,7 @@ function VoteCard({
   progress,
   disabled,
   pct: percent,
+  votes,
   waiting,
   hint,
   onPick,
@@ -457,6 +459,7 @@ function VoteCard({
   progress: number;
   disabled: boolean;
   pct: number | null;
+  votes: number | null;
   waiting: boolean;
   hint: "left" | "right";
   onPick: () => void;
@@ -508,6 +511,9 @@ function VoteCard({
             </span>
           ) : waiting && state === "picked" ? (
             <span className="display text-2xl text-muted" aria-hidden="true">...</span>
+          ) : null}
+          {percent !== null && votes !== null ? (
+            <span className="text-sm font-bold text-muted">{votes} {votes === 1 ? "vote" : "votes"}</span>
           ) : null}
           <span
             aria-hidden="true"
