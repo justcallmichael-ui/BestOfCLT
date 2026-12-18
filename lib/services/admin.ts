@@ -284,6 +284,49 @@ export async function renameEntrant(id: string, displayName: string): Promise<vo
   });
 }
 
+const ACRONYMS = new Set(["clt", "nc", "sc", "bbq", "nyc", "ny", "usa", "dc", "llc", "ii", "iii"]);
+const SMALL_WORDS = new Set(["of", "the", "and", "a", "an", "in", "at", "on", "to", "for", "by", "&"]);
+
+/** Capitalizes a name typed in all lowercase. Names that already have a capital are left alone. */
+export function prettyName(name: string): string {
+  if (name !== name.toLowerCase()) return name;
+  return name
+    .split(" ")
+    .map((w, i) => {
+      if (!w) return w;
+      if (ACRONYMS.has(w)) return w.toUpperCase();
+      if (i > 0 && SMALL_WORDS.has(w)) return w;
+      return w.replace(/(^|[-(])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+    })
+    .join(" ");
+}
+
+/** One click cleanup: fixes every all lowercase name that has spaces. One word names are returned for hand fixing. */
+export async function fixNameCapitalization(tournamentId: string): Promise<{ fixed: number; oneWord: string[] }> {
+  return getDb().tx(async (db) => {
+    const rows = await db.query<{ id: string; ig_handle: string; display_name: string }>(
+      "select id, ig_handle, display_name from entrants where tournament_id = $1 and status in ('approved','pending')",
+      [tournamentId],
+    );
+    let fixed = 0;
+    const oneWord: string[] = [];
+    for (const e of rows) {
+      const name = e.display_name.trim();
+      if (name !== name.toLowerCase()) continue;
+      if (!name.includes(" ")) {
+        oneWord.push(name);
+        continue;
+      }
+      const next = prettyName(name);
+      if (next === name) continue;
+      await db.query("update entrants set display_name = $2 where id = $1", [e.id, next]);
+      await audit(db, "entrant.rename", { entrantId: e.id, handle: e.ig_handle, from: e.display_name, to: next });
+      fixed++;
+    }
+    return { fixed, oneWord };
+  });
+}
+
 export async function setEntrantHandle(id: string, handleInput: string): Promise<void> {
   const handle = normalizeHandle(handleInput);
   if (!handle) throw new AdminError("That is not a valid Instagram handle");

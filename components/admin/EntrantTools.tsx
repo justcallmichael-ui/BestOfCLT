@@ -45,6 +45,7 @@ export function EntrantTools({
             <ActionButton path="/api/admin/entrants/set-status" body={{ id, action: "restore" }} tone="green">Restore</ActionButton>
           )}
         </div>
+        <label className="block text-sm font-semibold">Display name</label>
         <div className="flex gap-2">
           <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} aria-label="Display name" />
           <Btn disabled={rename.busy || !name.trim() || name === displayName} onClick={() => void rename.run("/api/admin/entrants/rename", { id, displayName: name })}>
@@ -52,8 +53,9 @@ export function EntrantTools({
           </Btn>
         </div>
         <ErrorText>{rename.error}</ErrorText>
+        <label className="block text-sm font-semibold">Instagram name</label>
         <div className="flex gap-2">
-          <input className={inputCls} value={ig} onChange={(e) => setIg(e.target.value)} autoCapitalize="none" aria-label="Instagram handle" />
+          <input className={inputCls} value={ig} onChange={(e) => setIg(e.target.value)} autoCapitalize="none" aria-label="Instagram name" />
           <Btn disabled={relink.busy || !ig.trim() || ig === handle} onClick={() => void relink.run("/api/admin/entrants/set-handle", { id, handle: ig })}>
             Save handle
           </Btn>

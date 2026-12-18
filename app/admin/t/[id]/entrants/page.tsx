@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddEntrants } from "@/components/admin/AddEntrants";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { FixNames } from "@/components/admin/FixNames";
 import { EntrantTools } from "@/components/admin/EntrantTools";
 import { assertUuid, requireAdminPage } from "@/components/admin/guard";
 import { AdminError } from "@/lib/admin-auth";
@@ -34,6 +35,7 @@ export default async function EntrantsPage({
       <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
         <h1 className="text-2xl font-bold">{t.name}: entrants</h1>
         <AddEntrants tournamentId={id} />
+        <FixNames tournamentId={id} />
         <div className="flex flex-wrap gap-2">
           <Link className={chip(!status)} href={`/admin/t/${id}/entrants`}>All</Link>
           {STATUSES.map((s) => (
@@ -45,10 +47,12 @@ export default async function EntrantsPage({
           <section key={e.id} className="rounded-xl border border-neutral-300 bg-white p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Display name</p>
+                <p className="text-lg font-bold">{e.display_name}</p>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">Instagram name</p>
                 <a href={`https://www.instagram.com/${e.ig_handle}/`} target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">
                   @{e.ig_handle}
                 </a>
-                <p>{e.display_name}</p>
               </div>
               <div className="text-right text-sm">
                 <span className="rounded-full bg-neutral-200 px-2 py-1 font-semibold">{e.status}</span>
