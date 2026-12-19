@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Entrant, MatchupCard } from "@/lib/client/api";
 import { formatScore, formatWhen } from "@/lib/client/time";
 import { atHandle } from "@/lib/handles";
@@ -24,7 +23,7 @@ function Side({
     );
   }
   return (
-    <Link
+    <a
       href={`/p/${encodeURIComponent(e.igHandle)}`}
       aria-label={`${e.displayName}: open the place page and get a story graphic`}
       className={`flex min-h-12 items-center gap-2 border-l-4 px-3 py-2 ${
@@ -46,7 +45,7 @@ function Side({
         </span>
       ) : null}
       {winner ? <span className="sr-only">Winner</span> : null}
-    </Link>
+    </a>
   );
 }
 
