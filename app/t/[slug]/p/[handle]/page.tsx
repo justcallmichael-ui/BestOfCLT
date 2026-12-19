@@ -5,6 +5,7 @@ import { cache } from "react";
 import { brand } from "@/lib/config";
 import { atHandle, isNoIg } from "@/lib/handles";
 import { SharePageButton } from "@/components/share/SharePageButton";
+import { StoryGraphic } from "@/components/share/StoryGraphic";
 import { StoryButton } from "@/components/share/StoryButton";
 import { TournamentHome } from "@/components/TournamentHome";
 import { advanceDueRounds } from "@/lib/services/bracket";
@@ -113,6 +114,22 @@ export default async function EntrantPage({ params }: Props) {
           </section>
         )}
 
+        <section className="panel flex flex-col gap-4 p-5" aria-labelledby="story">
+          <h2 id="story" className="display text-2xl">
+            Your story graphic
+          </h2>
+          <p className="text-muted">Post it to your Instagram story, add the link sticker, and tag @{brand.igHandle}.</p>
+          <StoryGraphic
+            entrantId={entrant.id}
+            filename={`${tournament.slug}-vote-for-${entrant.igHandle}.png`}
+            name={entrant.displayName}
+          />
+          <div className="flex flex-wrap justify-center gap-2">
+            <StoryButton entrantId={entrant.id} handle={entrant.igHandle} url={pageUrl} title={`Vote for ${entrant.displayName}`} />
+            <SharePageButton url={pageUrl} title={`Vote for ${entrant.displayName}`} />
+          </div>
+        </section>
+
         {results.length > 0 && (
           <section className="flex flex-col gap-3" aria-labelledby="results">
             <h2 id="results" className="display text-2xl">
@@ -136,17 +153,6 @@ export default async function EntrantPage({ params }: Props) {
           </section>
         )}
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <StoryButton entrantId={entrant.id} handle={entrant.igHandle} url={pageUrl} title={`Vote for ${entrant.displayName}`} />
-          <SharePageButton url={pageUrl} title={`Vote for ${entrant.displayName}`} />
-          <a
-            href={`/api/og/entrant?id=${entrant.id}`}
-            download={`${tournament.slug}-vote-for-${entrant.igHandle}.png`}
-            className="btn btn-ghost"
-          >
-            Download story graphic
-          </a>
-        </div>
       </div>
     </div>
   );
