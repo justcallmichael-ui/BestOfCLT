@@ -84,8 +84,10 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
 
   useEffect(() => {
     let cancelled = false;
+    // A link from a place page carries ?m=<matchup id> so that matchup comes up first.
+    const first = new URLSearchParams(window.location.search).get("m") ?? undefined;
     api
-      .nextMatchup(slug)
+      .nextMatchup(slug, [], first)
       .then((r) => {
         if (cancelled) return;
         setMatchup(r.matchup);

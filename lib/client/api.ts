@@ -218,10 +218,12 @@ export const api = {
       method: "DELETE",
       body: { entrantId },
     }),
-  nextMatchup: (slug: string, exclude: string[] = []) =>
-    request<NextMatchup>(
-      `/api/t/${enc(slug)}/next${exclude.length ? `?exclude=${exclude.join(",")}` : ""}`,
-    ),
+  nextMatchup: (slug: string, exclude: string[] = [], first?: string) => {
+    const q = [exclude.length ? `exclude=${exclude.join(",")}` : "", first ? `first=${encodeURIComponent(first)}` : ""]
+      .filter(Boolean)
+      .join("&");
+    return request<NextMatchup>(`/api/t/${enc(slug)}/next${q ? `?${q}` : ""}`);
+  },
   vote: (matchupId: string, choice: "a" | "b", skipNext = false) =>
     request<VoteResponse>("/api/vote", {
       method: "POST",

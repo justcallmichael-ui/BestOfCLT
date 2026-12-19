@@ -10,7 +10,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
     .split(",")
     .filter((x) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x))
     .slice(0, 100);
-  const r = await nextMatchup(slug, voter.voterId, new Date(), ids);
+  const first = new URL(req.url).searchParams.get("first");
+  const preferId = first && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(first) ? first : null;
+  const r = await nextMatchup(slug, voter.voterId, new Date(), ids, preferId);
   if (r.kind === "not_found") return jsonWithVoter({ error: "not_found" }, { status: 404 }, voter);
   return jsonWithVoter({ matchup: r.matchup, remaining: r.remaining, nextOpensAt: r.nextOpensAt }, undefined, voter);
 }

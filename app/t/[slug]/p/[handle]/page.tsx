@@ -97,8 +97,8 @@ export default async function EntrantPage({ params }: Props) {
               {open ? `Closes ${when(current.matchup.closesAt)}` : `Voting opens ${when(current.matchup.opensAt)}`}
             </p>
             {open && (
-              <Link href={`/t/${encodeURIComponent(tournament.slug)}/vote`} className="btn btn-primary">
-                Vote
+              <Link href={`/t/${encodeURIComponent(tournament.slug)}/vote?m=${current.matchup.id}`} className="btn btn-primary">
+                Vote now
               </Link>
             )}
           </section>

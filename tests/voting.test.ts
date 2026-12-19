@@ -165,6 +165,25 @@ describe("nextMatchup", () => {
   });
 });
 
+describe("nextMatchup with a preferred matchup and excludes", () => {
+  it("shows the preferred matchup first, then moves on once it is voted", async () => {
+    const v = await voter("pref");
+    for (let i = 0; i < 5; i++) {
+      const r = await nextMatchup("p", v, new Date(), [], m[2]);
+      expect(r.kind === "ok" && r.matchup?.id).toBe(m[2]);
+    }
+    await castVote({ matchupId: m[2], choice: "a", voterId: v, ipHash: "ip" });
+    const after = await nextMatchup("p", v, new Date(), [], m[2]);
+    expect(after.kind === "ok" && after.matchup?.id).not.toBe(m[2]);
+  });
+
+  it("ignores a preferred id that is not available, and honors excludes", async () => {
+    const v = await voter("ex");
+    const r = await nextMatchup("p", v, new Date(), [m[0], m[1]], "00000000-0000-0000-0000-000000000000");
+    expect(r.kind === "ok" && r.matchup?.id).toBe(m[2]);
+  });
+});
+
 describe("nextMatchup with a staggered schedule", () => {
   it("returns only open matchups, uses the matchup's own closesAt, and reports nextOpensAt", async () => {
     const v = await voter("s1");

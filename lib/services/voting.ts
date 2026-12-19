@@ -26,6 +26,7 @@ export async function nextMatchup(
   voterId: string,
   now: Date = new Date(),
   excludeIds: string[] = [],
+  preferId: string | null = null,
 ): Promise<NextResult> {
   const db = getDb();
   const [t] = await db.query<{ id: string }>(`select id from tournaments where slug = $1`, [slug]);
@@ -50,8 +51,8 @@ export async function nextMatchup(
     db.query<{ n: number | string }>(`select count(*) as n ${base}`, params),
     db.query<{ id: string; round_name: string; closes_at: Date | string; a: string; b: string; votes_a: number | string; votes_b: number | string }>(
       `select m.id, r.name as round_name, m.closes_at, m.entrant_a_id as a, m.entrant_b_id as b, m.votes_a, m.votes_b ${base}
-       order by random() limit 1`,
-      params,
+       order by (m.id = $5::uuid) desc nulls last, random() limit 1`,
+      [...params, preferId],
     ),
   ]);
   const nx = nxRows[0];
