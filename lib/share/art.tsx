@@ -449,7 +449,8 @@ export function EntrantArt({ v, format }: { v: EntrantShare; format: "story" | "
   const host = brand.siteUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
   return (
     <Frame w={width} h={height}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 280 }}>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flexGrow: 1 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
         <div style={{ display: "flex", fontSize: 44, letterSpacing: 8, textTransform: "uppercase", color: p.accent }}>
           {brand.name}
         </div>
@@ -522,6 +523,7 @@ export function EntrantArt({ v, format }: { v: EntrantShare; format: "story" | "
         </div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 36, color: p.muted }}>{`${host}/p/${v.entrant.igHandle}`}</div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 40, color: p.accent }}>{`Tag ${atHandle(brand.igHandle)}`}</div>
+      </div>
       </div>
     </Frame>
   );
