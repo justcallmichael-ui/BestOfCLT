@@ -83,8 +83,8 @@ export function StoryButton({ entrantId, handle, url, title, label = "Add to you
   }
 
   return (
-    <span className="inline-flex flex-col gap-2">
-      <span className="flex flex-wrap gap-2">
+    <span className="flex w-full flex-col items-center gap-2">
+      <span className="flex flex-wrap justify-center gap-2">
         <button type="button" onClick={onClick} disabled={busy} className="btn btn-primary">
           {busy ? "Getting it ready..." : label}
         </button>
@@ -92,7 +92,7 @@ export function StoryButton({ entrantId, handle, url, title, label = "Add to you
           Copy link
         </button>
       </span>
-      <span aria-live="polite" className="max-w-xs text-sm text-muted">
+      <span aria-live="polite" className="max-w-xs text-center text-sm text-muted">
         {msg ?? "Tap Copy link, then in your story tap the sticker button, pick Link, paste it, and set the text to Vote for us. Then tag @" + brand.igHandle + " so we can share your story."}
       </span>
     </span>
