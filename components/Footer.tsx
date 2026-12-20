@@ -9,7 +9,7 @@ export function Footer() {
           Follow {brand.presentedBy} for updates
         </a>
         <p className="text-center text-sm text-muted">
-          <a href="https://contact.cltbestof.com/" target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
+          <a href="/sponsors" className="font-semibold underline underline-offset-2">
             Sponsor or contact us
           </a>
         </p>
