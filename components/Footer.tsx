@@ -9,6 +9,11 @@ export function Footer() {
           Follow {brand.presentedBy} for updates
         </a>
         <p className="text-center text-sm text-muted">
+          <a href="/sponsors" className="font-semibold underline underline-offset-2">
+            Sponsor or contact us
+          </a>
+        </p>
+        <p className="text-center text-sm text-muted">
           Looking for a condo? Check out{" "}
           <a href="https://www.charlottecondos.com/" target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
             Charlotte Condos
