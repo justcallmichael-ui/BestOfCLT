@@ -1,4 +1,5 @@
 import { getDb, type Db } from "@/lib/db";
+import { HOLD_ACTION } from "@/lib/brake";
 import { AdminError } from "@/lib/admin-auth";
 import { normalizeHandle } from "@/lib/handles";
 import { closeMatchupNow, lockSeedingAndStart, refreshRounds } from "@/lib/services/bracket";
@@ -744,6 +745,57 @@ export async function setVoteGroupExcluded(input: {
   });
 }
 
+// ---------- Votes held by the brake ----------
+
+export interface HeldVoteGroup {
+  matchup_id: string;
+  round_name: string;
+  choice: "a" | "b";
+  place: string | null;
+  opponent: string | null;
+  held: number;
+  first_at: Date;
+  last_at: Date;
+}
+
+const HELD_BY_BRAKE = `v.excluded and exists (
+  select 1 from audit_log l where l.action = '${HOLD_ACTION}' and l.details->>'voteId' = v.id::text)`;
+
+export async function listHeld(tournamentId: string): Promise<HeldVoteGroup[]> {
+  return getDb().query<HeldVoteGroup>(
+    `select v.matchup_id, r.name as round_name, v.choice,
+       case when v.choice = 'a' then ea.display_name else eb.display_name end as place,
+       case when v.choice = 'a' then eb.display_name else ea.display_name end as opponent,
+       count(*)::int as held, min(v.created_at) as first_at, max(v.created_at) as last_at
+     from votes v
+     join matchups m on m.id = v.matchup_id
+     join rounds r on r.id = m.round_id
+     left join entrants ea on ea.id = m.entrant_a_id
+     left join entrants eb on eb.id = m.entrant_b_id
+     where r.tournament_id = $1 and m.status = 'open' and ${HELD_BY_BRAKE}
+     group by v.matchup_id, r.name, v.choice, ea.display_name, eb.display_name
+     order by count(*) desc`,
+    [tournamentId],
+  );
+}
+
+/** Counts every held vote for one side of an open game. */
+export async function restoreHeld(input: { matchupId: string; choice: "a" | "b" }): Promise<{ changed: number }> {
+  return getDb().tx(async (db) => {
+    const [m] = await db.query<{ status: string }>("select status from matchups where id = $1", [input.matchupId]);
+    if (!m) throw new AdminError("Matchup not found", 404);
+    if (m.status !== "open") throw new AdminError("Only votes in an open game can be changed", 409);
+    const changed = await db.query<{ id: string }>(
+      `update votes v set excluded = false where v.matchup_id = $1 and v.choice = $2 and ${HELD_BY_BRAKE} returning v.id`,
+      [input.matchupId, input.choice],
+    );
+    const col = input.choice === "a" ? "votes_a" : "votes_b";
+    await db.query(`update matchups set ${col} = ${col} + $2::int where id = $1`, [input.matchupId, changed.length]);
+    await audit(db, "votes.restore_held", { ...input, count: changed.length });
+    return { changed: changed.length };
+  });
+}
+
 // ---------- Audit ----------
 
 export interface AuditRow {
@@ -755,5 +807,5 @@ export interface AuditRow {
 }
 
 export async function listAudit(limit = 200): Promise<AuditRow[]> {
-  return getDb().query<AuditRow>("select * from audit_log order by created_at desc, id desc limit $1", [limit]);
+  return getDb().query<AuditRow>("select * from audit_log where action <> $2 order by created_at desc, id desc limit $1", [limit, HOLD_ACTION]);
 }

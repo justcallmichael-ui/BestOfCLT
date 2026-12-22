@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { HOLD_ACTION, shouldHoldVote } from "@/lib/brake";
 import { voteDeviceLimited, voteIpLimited } from "@/lib/ratelimit";
 
 export type VoteEntrant = { id: string; igHandle: string; displayName: string; seed: number | null };
@@ -131,11 +132,13 @@ export async function castVote(input: {
     if (await voteIpLimited(tx, m.id, input.ipHash, now)) return { kind: "rate_limited" };
     if (await voteDeviceLimited(tx, m.id, input.voterId, input.ipHash, now)) return { kind: "rate_limited" };
 
+    const held = await shouldHoldVote(tx, { matchupId: m.id, choice: input.choice, voterId: input.voterId, now });
+
     // The unique (matchup_id, voter_id) constraint decides; counter moves only if a row went in.
     const ins = await tx.query<{ id: string }>(
-      `insert into votes (matchup_id, voter_id, choice, ip_hash, created_at) values ($1, $2, $3, $4, $5)
+      `insert into votes (matchup_id, voter_id, choice, ip_hash, created_at, excluded) values ($1, $2, $3, $4, $5, $6)
        on conflict (matchup_id, voter_id) do nothing returning id`,
-      [m.id, input.voterId, input.choice, input.ipHash, now.toISOString()],
+      [m.id, input.voterId, input.choice, input.ipHash, now.toISOString(), held],
     );
     if (ins.length === 0) {
       const [cur] = await tx.query<{ votes_a: number; votes_b: number }>(
@@ -143,6 +146,18 @@ export async function castVote(input: {
         [m.id],
       );
       return { kind: "already", votesA: Number(cur.votes_a), votesB: Number(cur.votes_b) };
+    }
+    if (held) {
+      // Saved but not counted. The voter gets the normal answer with the real, unchanged totals.
+      await tx.query(`insert into audit_log (actor, action, details) values
+         ('system', $1, jsonb_build_object('voteId', $2::text, 'matchupId', $3::text, 'choice', $4::text))`, [
+        HOLD_ACTION, ins[0].id, m.id, input.choice,
+      ]);
+      const [cur] = await tx.query<{ votes_a: number; votes_b: number }>(
+        `select votes_a, votes_b from matchups where id = $1`,
+        [m.id],
+      );
+      return { kind: "ok", votesA: Number(cur.votes_a), votesB: Number(cur.votes_b) };
     }
     const col = input.choice === "a" ? "votes_a" : "votes_b";
     const [cur] = await tx.query<{ votes_a: number; votes_b: number }>(

@@ -4,7 +4,7 @@ import { fmtDate } from "@/components/admin/format";
 import { assertUuid, requireAdminPage } from "@/components/admin/guard";
 import { ActionButton } from "@/components/admin/ui";
 import { AdminError } from "@/lib/admin-auth";
-import { FLAG_THRESHOLD, getTournament, listFlagged } from "@/lib/services/admin";
+import { FLAG_THRESHOLD, getTournament, listFlagged, listHeld } from "@/lib/services/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +14,24 @@ export default async function FlaggedPage({ params }: { params: Promise<{ id: st
   const t = await getTournament(id).catch((e) => (e instanceof AdminError ? null : Promise.reject(e)));
   if (!t) notFound();
   const { votes, upvotes } = await listFlagged(id);
+  const held = await listHeld(id);
   return (
     <>
       <AdminNav tournamentId={id} />
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-2xl font-bold">{t.name}: flagged</h1>
         <p className="text-sm text-neutral-600">{FLAG_THRESHOLD} or more votes from one network in one hour. Excluded votes stay stored and can be restored.</p>
+
+        <h2 className="text-lg font-bold">Held votes</h2>
+        <p className="text-sm text-neutral-600">Saved but not counted, because one phone setup kept voting the same way as a new voter. Review before the game closes. After that they cannot be added.</p>
+        {held.length === 0 && <p className="text-neutral-600">Nothing held.</p>}
+        {held.map((g) => (
+          <section key={`${g.matchup_id}-${g.choice}`} className="space-y-2 rounded-xl border border-neutral-300 bg-white p-4 text-sm">
+            <p className="text-base font-semibold">{g.held} held for {g.place ?? "?"} (against {g.opponent ?? "?"})</p>
+            <p>{fmtDate(g.first_at)} to {fmtDate(g.last_at)}</p>
+            <ActionButton path="/api/admin/flagged/restore-held" body={{ matchupId: g.matchup_id, choice: g.choice }} tone="light">Count these votes</ActionButton>
+          </section>
+        ))}
 
         <h2 className="text-lg font-bold">Votes in open matchups</h2>
         {votes.length === 0 && <p className="text-neutral-600">Nothing flagged.</p>}
