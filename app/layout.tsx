@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { brand } from "@/lib/config";
 import { Footer } from "@/components/Footer";
+import { RerunNotice } from "@/components/RerunNotice";
 import { SponsorBar } from "@/components/SponsorBar";
 
 const description = `${brand.slogan} Vote head to head for the best local spots in Charlotte. Presented by ${brand.presentedBy}.`;
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <div className="flex min-h-dvh flex-col">
+          <RerunNotice />
           <header className="border-b border-line/10 bg-ink">
             <div className="mx-auto flex min-h-16 w-full max-w-5xl items-center justify-center px-4 py-1">
               <Link
