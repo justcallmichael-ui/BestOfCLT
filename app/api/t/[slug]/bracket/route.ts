@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cached } from "@/lib/cache";
 import { getBracket, nextTransitionAt, scoresCacheControl } from "@/lib/services/bracket";
 
 export const dynamic = "force-dynamic";
@@ -7,11 +8,15 @@ export const dynamic = "force-dynamic";
 export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params;
   const now = new Date();
-  const bracket = await getBracket(slug);
-  if (!bracket) return NextResponse.json({ error: "Tournament not found" }, { status: 404 });
-  const next = await nextTransitionAt(slug, now);
+  const data = await cached(`bracket:${slug}`, 10_000, async () => {
+    const bracket = await getBracket(slug);
+    if (!bracket) return null;
+    return { bracket, next: await nextTransitionAt(slug, now), scoresAsOf: now.toISOString() };
+  });
+  if (!data) return NextResponse.json({ error: "Tournament not found" }, { status: 404 });
+  const { bracket, next, scoresAsOf } = data;
   return NextResponse.json(
-    { ...bracket, scoresAsOf: now.toISOString() },
+    { ...bracket, scoresAsOf },
     { headers: { "Cache-Control": scoresCacheControl(next, now) } },
   );
 }

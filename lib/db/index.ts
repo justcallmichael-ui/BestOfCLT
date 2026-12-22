@@ -24,14 +24,47 @@ function wrapTx(sql: Runner): Db {
   return db;
 }
 
+// One line, so the database's own words survive in the Worker logs.
+function logDbError(e: unknown, willRetry: boolean): void {
+  const err = e as { code?: unknown; message?: unknown };
+  const msg = String(err?.message ?? e).replace(/\s+/g, " ");
+  console.error(`db error code=${String(err?.code ?? "none")} retry=${willRetry} ${msg}`);
+}
+
+const pause = () => new Promise((r) => setTimeout(r, 150 + Math.random() * 350));
+
+/** Runs again once, but only when canRetry says running twice cannot write anything twice. */
+export async function retryOnce<T>(run: () => PromiseLike<T>, canRetry: () => boolean): Promise<T> {
+  try {
+    return await run();
+  } catch (e) {
+    const again = canRetry();
+    logDbError(e, again);
+    if (!again) throw e;
+    await pause();
+    return await run();
+  }
+}
+
 function createProdDb(url: string): Db {
-  const sql = postgres(url, { prepare: false, max: 5, fetch_types: false });
+  const sql = postgres(url, { prepare: false, max: 2, fetch_types: false });
   return {
     async query<T>(text: string, params: unknown[] = []) {
-      return (await sql.unsafe(text, params as never[])) as unknown as T[];
+      const isRead = /^\s*select\b/i.test(text);
+      const rows = await retryOnce(() => sql.unsafe(text, params as never[]), () => isRead);
+      return rows as unknown as T[];
     },
     tx<T>(fn: (db: Db) => Promise<T>) {
-      return sql.begin((t) => fn(wrapTx(t as unknown as Runner))) as Promise<T>;
+      // Safe to retry only if the transaction never got as far as running its body.
+      let started = false;
+      return retryOnce(
+        () =>
+          sql.begin((t) => {
+            started = true;
+            return fn(wrapTx(t as unknown as Runner));
+          }) as Promise<T>,
+        () => !started,
+      );
     },
   };
 }
