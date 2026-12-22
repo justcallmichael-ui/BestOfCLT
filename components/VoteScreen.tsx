@@ -434,9 +434,9 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
 
         {masked ? (
           <p role="alert" className="rounded-xl border-2 border-accent bg-panel px-4 py-3 text-base">
-            <strong>Your vote will not count on this connection</strong> because it hides your location. Open
-            cltbestof.com in Chrome or in Instagram and vote there. Or on iPhone, go to Settings, Apps, Safari, Hide IP
-            Address, turn it off, then refresh this page.
+            <strong>Your vote will not count on this connection</strong> because it hides your location. Turn off your VPN
+            and refresh this page. On an iPhone in Safari, you can also open cltbestof.com in Chrome or in Instagram, or go
+            to Settings, Apps, Safari, Hide IP Address and turn it off.
           </p>
         ) : null}
         {human === false && !masked ? <HumanCheck onPass={passHuman} /> : null}

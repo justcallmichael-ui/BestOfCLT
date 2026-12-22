@@ -42,7 +42,12 @@ describe("masked connections", () => {
   it("refuses relay networks and leaves carriers alone", () => {
     expect(isMaskedNetwork("Fastly, Inc.")).toBe(true);
     expect(isMaskedNetwork("Cloudflare London, LLC")).toBe(true);
-    expect(isMaskedNetwork("Charter Communications LLC")).toBe(false);
+    expect(isMaskedNetwork("Packethub United States")).toBe(true);
+    expect(isMaskedNetwork("Anything", "T1")).toBe(true);
+    for (const org of ["Charter Communications LLC", "Comcast Cable", "T-Mobile USA", "Verizon Business",
+      "AT&T Enterprises", "Metronet", "Comporium, Inc", "Google Fiber", "SpaceX Starlink"]) {
+      expect(isMaskedNetwork(org, "US")).toBe(false);
+    }
     expect(isMaskedNetwork(undefined)).toBe(false);
   });
 });
