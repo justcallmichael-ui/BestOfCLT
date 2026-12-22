@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { signCookieValue } from "@/lib/cookie";
 import { hasHumanPass, humanSetCookie, verifyTurnstile } from "@/lib/human";
 import { clientIp } from "@/lib/ip";
+import { isMaskedNetwork } from "@/lib/masked";
 
 const req = (headers: Record<string, string>) => new Request("https://cltbestof.com/api/vote", { headers });
 const pass = (id: string, now?: number) => humanSetCookie(id, now).split(";")[0];
@@ -34,5 +35,14 @@ describe("human pass", () => {
 describe("clientIp", () => {
   it("ignores a faked x-forwarded-for when Cloudflare gives the address", () => {
     expect(clientIp(req({ "cf-connecting-ip": "5.5.5.5", "x-forwarded-for": "1.2.3.4" }))).toBe("5.5.5.5");
+  });
+});
+
+describe("masked connections", () => {
+  it("refuses relay networks and leaves carriers alone", () => {
+    expect(isMaskedNetwork("Fastly, Inc.")).toBe(true);
+    expect(isMaskedNetwork("Cloudflare London, LLC")).toBe(true);
+    expect(isMaskedNetwork("Charter Communications LLC")).toBe(false);
+    expect(isMaskedNetwork(undefined)).toBe(false);
   });
 });

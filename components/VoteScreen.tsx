@@ -49,14 +49,19 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
 
   // null while asking the server whether this browser already passed the human check.
   const [human, setHuman] = useState<boolean | null>(null);
+  // True when the address is masked (iCloud Private Relay and the like): votes are refused.
+  const [masked, setMasked] = useState(false);
   const passHuman = useCallback(() => {
     setHuman(true);
     setNotice(null);
   }, []);
   useEffect(() => {
     fetch("/api/human", { cache: "no-store" })
-      .then((r) => r.json() as Promise<{ passed?: boolean }>)
-      .then((r) => setHuman(Boolean(r.passed)))
+      .then((r) => r.json() as Promise<{ passed?: boolean; masked?: boolean }>)
+      .then((r) => {
+        setMasked(Boolean(r.masked));
+        setHuman(Boolean(r.passed));
+      })
       .catch(() => setHuman(false));
   }, []);
 
@@ -141,7 +146,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
 
   const castVote = useCallback(
     async (choice: Choice) => {
-      if (phase !== "voting" || !matchup || !human) return;
+      if (phase !== "voting" || !matchup || !human || masked) return;
       const id = matchup.id;
       setPicked(choice);
       setPhase("sent");
@@ -151,6 +156,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
       const nextPromise = startPrefetch(id);
       const votePromise = api.vote(id, choice, true);
       // The pass ran out: stay on this card, show the check again.
+      const isMasked = (e: unknown) => e instanceof ApiError && e.message === "masked";
       const needsCheck = (e: unknown) => e instanceof ApiError && e.status === 403;
       const failed = (e: unknown) => e instanceof ApiError && (e.status === 409 || e.status === 429);
       try {
@@ -161,6 +167,13 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
         await sleep(r ? SPLIT_MS : 0);
       } catch (e) {
         if (!alive.current) return;
+        if (isMasked(e)) {
+          prefetched.current = null;
+          setMasked(true);
+          setPicked(null);
+          setPhase("voting");
+          return;
+        }
         if (needsCheck(e)) {
           prefetched.current = null;
           setHuman(false);
@@ -187,6 +200,10 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
       // A vote that is still in flight can fail after the next card is up.
       void votePromise.catch((e) => {
         if (!alive.current || (e instanceof ApiError && e.status === 409)) return;
+        if (isMasked(e)) {
+          setMasked(true);
+          return;
+        }
         if (needsCheck(e)) {
           setHuman(false);
           setNotice("Your last vote did not count. Finish the human check below.");
@@ -207,7 +224,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
         await loadNext();
       }
     },
-    [phase, matchup, human, loadNext, applyNext, startPrefetch],
+    [phase, matchup, human, masked, loadNext, applyNext, startPrefetch],
   );
 
   useEffect(() => {
@@ -223,7 +240,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
   }, [phase, castVote, matchup]);
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (phase !== "voting" || !human) return;
+    if (phase !== "voting" || !human || masked) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     suppressClick.current = false;
     gesture.current = { x: e.clientX, y: e.clientY, id: e.pointerId, captured: false };
@@ -399,7 +416,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
                 entrant={matchup[side]}
                 state={cardState(side, picked, leaning)}
                 progress={leaning === side ? progress : 0}
-                disabled={phase !== "voting" || !human}
+                disabled={phase !== "voting" || !human || masked}
                 pct={split ? pct(split[side], total) : null}
                 votes={split ? split[side] : side === "a" ? matchup.votesA : matchup.votesB}
                 waiting={phase === "sent" && !split}
@@ -415,7 +432,14 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
           </div>
         </div>
 
-        {human === false ? <HumanCheck onPass={passHuman} /> : null}
+        {masked ? (
+          <p role="alert" className="rounded-xl border-2 border-accent bg-panel px-4 py-3 text-base">
+            <strong>Your vote will not count on this connection</strong> because it hides your location. Open
+            cltbestof.com in Chrome or in Instagram and vote there. Or on iPhone, go to Settings, Apps, Safari, Hide IP
+            Address, turn it off, then refresh this page.
+          </p>
+        ) : null}
+        {human === false && !masked ? <HumanCheck onPass={passHuman} /> : null}
 
         <div aria-live="polite" className="min-h-12">
           {notice ? (

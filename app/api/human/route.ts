@@ -3,12 +3,13 @@ import { z } from "zod";
 import { COOKIE_NAME, buildSetCookie, verifyCookieValue } from "@/lib/cookie";
 import { hasHumanPass, humanRequired, humanSetCookie, readCookie, verifyTurnstile } from "@/lib/human";
 import { clientIp } from "@/lib/ip";
+import { maskedConnection } from "@/lib/masked";
 
 const body = z.object({ token: z.string().min(1).max(2048) });
 
 export async function GET(req: Request) {
   return Response.json(
-    { passed: !humanRequired() || hasHumanPass(req) },
+    { passed: !humanRequired() || hasHumanPass(req), masked: maskedConnection() },
     { headers: { "cache-control": "no-store" } },
   );
 }

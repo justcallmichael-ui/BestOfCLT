@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { hasHumanPass, humanRequired } from "@/lib/human";
+import { maskedConnection } from "@/lib/masked";
 import { jsonWithVoter, resolveVoter } from "@/lib/voter";
 import { castVoteWithNext } from "@/lib/services/voting";
 
 const body = z.object({ matchupId: z.string().uuid(), choice: z.enum(["a", "b"]), skipNext: z.boolean().optional() });
 
 export async function POST(req: Request) {
+  if (maskedConnection()) return Response.json({ error: "masked" }, { status: 403 });
   // Checked before anything touches the database, so programs without a pass cost nothing.
   if (humanRequired() && !hasHumanPass(req)) return Response.json({ error: "human_check" }, { status: 403 });
 
