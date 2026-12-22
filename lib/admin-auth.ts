@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/ip";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
@@ -88,7 +89,7 @@ export function isJsonRequest(req: Request): boolean {
 }
 
 export function clientIpHash(req: Request): string {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const ip = clientIp(req);
   return createHmac("sha256", process.env.IP_HASH_SALT ?? "dev-salt").update(ip).digest("hex");
 }
 

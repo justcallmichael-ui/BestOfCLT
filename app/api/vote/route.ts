@@ -1,10 +1,14 @@
 import { z } from "zod";
+import { hasHumanPass, humanRequired } from "@/lib/human";
 import { jsonWithVoter, resolveVoter } from "@/lib/voter";
 import { castVoteWithNext } from "@/lib/services/voting";
 
 const body = z.object({ matchupId: z.string().uuid(), choice: z.enum(["a", "b"]), skipNext: z.boolean().optional() });
 
 export async function POST(req: Request) {
+  // Checked before anything touches the database, so programs without a pass cost nothing.
+  if (humanRequired() && !hasHumanPass(req)) return Response.json({ error: "human_check" }, { status: 403 });
+
   const voter = await resolveVoter(req);
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return jsonWithVoter({ error: "bad_request" }, { status: 400 }, voter);

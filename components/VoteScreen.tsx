@@ -8,6 +8,7 @@ import { brand } from "@/lib/config";
 import { formatWhen } from "@/lib/client/time";
 import { Countdown } from "./Countdown";
 import { PlaceLogo } from "./PlaceLogo";
+import { HumanCheck } from "./HumanCheck";
 import { ErrorBlock, LoadingBlock } from "./Status";
 import { ShareBar } from "./share/ShareBar";
 import { seedLine } from "@/lib/seed";
@@ -45,6 +46,19 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
   const [firstTry, setFirstTry] = useState(0);
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
+
+  // null while asking the server whether this browser already passed the human check.
+  const [human, setHuman] = useState<boolean | null>(null);
+  const passHuman = useCallback(() => {
+    setHuman(true);
+    setNotice(null);
+  }, []);
+  useEffect(() => {
+    fetch("/api/human", { cache: "no-store" })
+      .then((r) => r.json() as Promise<{ passed?: boolean }>)
+      .then((r) => setHuman(Boolean(r.passed)))
+      .catch(() => setHuman(false));
+  }, []);
 
   const alive = useRef(true);
   const gesture = useRef<{ x: number; y: number; id: number; captured: boolean } | null>(null);
@@ -127,7 +141,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
 
   const castVote = useCallback(
     async (choice: Choice) => {
-      if (phase !== "voting" || !matchup) return;
+      if (phase !== "voting" || !matchup || !human) return;
       const id = matchup.id;
       setPicked(choice);
       setPhase("sent");
@@ -136,6 +150,8 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
       setDragging(false);
       const nextPromise = startPrefetch(id);
       const votePromise = api.vote(id, choice, true);
+      // The pass ran out: stay on this card, show the check again.
+      const needsCheck = (e: unknown) => e instanceof ApiError && e.status === 403;
       const failed = (e: unknown) => e instanceof ApiError && (e.status === 409 || e.status === 429);
       try {
         // Show the result only if it arrives within the short pause; the next card never waits for it.
@@ -145,6 +161,13 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
         await sleep(r ? SPLIT_MS : 0);
       } catch (e) {
         if (!alive.current) return;
+        if (needsCheck(e)) {
+          prefetched.current = null;
+          setHuman(false);
+          setPicked(null);
+          setPhase("voting");
+          return;
+        }
         if (failed(e)) {
           setNotice(
             (e as ApiError).status === 409
@@ -164,6 +187,11 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
       // A vote that is still in flight can fail after the next card is up.
       void votePromise.catch((e) => {
         if (!alive.current || (e instanceof ApiError && e.status === 409)) return;
+        if (needsCheck(e)) {
+          setHuman(false);
+          setNotice("Your last vote did not count. Finish the human check below.");
+          return;
+        }
         setNotice(
           failed(e)
             ? "Too many votes from your connection."
@@ -179,7 +207,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
         await loadNext();
       }
     },
-    [phase, matchup, loadNext, applyNext, startPrefetch],
+    [phase, matchup, human, loadNext, applyNext, startPrefetch],
   );
 
   useEffect(() => {
@@ -195,7 +223,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
   }, [phase, castVote, matchup]);
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (phase !== "voting") return;
+    if (phase !== "voting" || !human) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     suppressClick.current = false;
     gesture.current = { x: e.clientX, y: e.clientY, id: e.pointerId, captured: false };
@@ -371,7 +399,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
                 entrant={matchup[side]}
                 state={cardState(side, picked, leaning)}
                 progress={leaning === side ? progress : 0}
-                disabled={phase !== "voting"}
+                disabled={phase !== "voting" || !human}
                 pct={split ? pct(split[side], total) : null}
                 votes={split ? split[side] : side === "a" ? matchup.votesA : matchup.votesB}
                 waiting={phase === "sent" && !split}
@@ -387,6 +415,8 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
           </div>
         </div>
 
+        {human === false ? <HumanCheck onPass={passHuman} /> : null}
+
         <div aria-live="polite" className="min-h-12">
           {notice ? (
             <p role="alert" className="rounded-xl border-2 border-accent bg-panel px-4 py-3 text-base">
@@ -398,7 +428,13 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
             </p>
           ) : (
             <p className="flex items-center justify-center gap-3 py-3 text-base text-muted">
-              <Arrow dir="left" /> Swipe the card to vote <Arrow dir="right" />
+              {human ? (
+                <>
+                  <Arrow dir="left" /> Swipe the card to vote <Arrow dir="right" />
+                </>
+              ) : (
+                "Quick check that you are a person, then swipe to vote."
+              )}
             </p>
           )}
         </div>

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { COOKIE_NAME, buildSetCookie, hmac, secret, signCookieValue, verifyCookieValue } from "@/lib/cookie";
+import { clientIp } from "@/lib/ip";
 
 export { COOKIE_NAME, buildSetCookie, signCookieValue, verifyCookieValue };
 
@@ -12,12 +13,6 @@ export function hashIp(ip: string): string {
 
 function hashFingerprint(fp: string): string {
   return hmac(secret("IP_HASH_SALT"), `fp:${fp}`).toString("hex");
-}
-
-function clientIp(req: Request): string {
-  const xff = req.headers.get("x-forwarded-for");
-  const first = xff?.split(",")[0]?.trim();
-  return first || req.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
 function readCookie(req: Request, name: string): string | null {
