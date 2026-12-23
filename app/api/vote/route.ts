@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isComputer } from "@/lib/bot-catch";
 import { hasHumanPass, humanRequired } from "@/lib/human";
 import { maskedConnection } from "@/lib/masked";
 import { jsonWithVoter, resolveVoter } from "@/lib/voter";
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return jsonWithVoter({ error: "bad_request" }, { status: 400 }, voter);
 
-  const r = await castVoteWithNext({ ...parsed.data, voterId: voter.voterId, ipHash: voter.ipHash });
+  const r = await castVoteWithNext({ ...parsed.data, voterId: voter.voterId, ipHash: voter.ipHash, computer: isComputer(req.headers.get("user-agent")) });
   switch (r.kind) {
     case "ok":
     case "already":

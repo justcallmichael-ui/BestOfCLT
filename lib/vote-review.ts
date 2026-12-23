@@ -2,7 +2,7 @@ import type { Db } from "@/lib/db";
 import { hashIp } from "@/lib/voter";
 
 /**
- * Review of suspicious addresses in the open Elite 8 games. REVIEW_IPS is a secret holding
+ * Review of suspicious addresses in the open games from the Elite 8 on. REVIEW_IPS is a secret holding
  * {"group": ["address", ...]}. This only counts and logs totals per place. A group stops counting
  * only when its name is also in REVIEW_EXCLUDE, set after Michael says yes. Votes are never deleted.
  */
@@ -18,7 +18,7 @@ function groups(): [string, string[]][] {
 }
 
 const OPEN = `select m.id from matchups m join rounds r on r.id = m.round_id join tournaments tn on tn.id = r.tournament_id
-  where tn.slug = 'pizza' and tn.status = 'bracket' and r.number = 4 and m.status = 'open'`;
+  where tn.slug = 'pizza' and tn.status = 'bracket' and r.number >= 4 and m.status = 'open'`;
 
 export async function reviewVotes(t: Db, now: Date): Promise<void> {
   const all = groups();

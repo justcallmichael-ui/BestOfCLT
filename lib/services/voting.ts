@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { BOT_REASON, catchBotRun } from "@/lib/bot-catch";
 import { HOLD_ACTION, shouldHoldVote } from "@/lib/brake";
 import { voteDeviceLimited, voteIpLimited } from "@/lib/ratelimit";
 
@@ -99,6 +100,8 @@ export async function castVote(input: {
   choice: "a" | "b";
   voterId: string;
   ipHash: string;
+  /** Sent from a computer, not a phone. Only these go through the bot catcher. */
+  computer?: boolean;
   now?: Date;
 }): Promise<VoteResult> {
   const now = input.now ?? new Date();
@@ -132,7 +135,10 @@ export async function castVote(input: {
     if (await voteIpLimited(tx, m.id, input.ipHash, now)) return { kind: "rate_limited" };
     if (await voteDeviceLimited(tx, m.id, input.voterId, input.ipHash, now)) return { kind: "rate_limited" };
 
-    const held = await shouldHoldVote(tx, { matchupId: m.id, choice: input.choice, voterId: input.voterId, now });
+    const bot =
+      input.computer === true &&
+      (await catchBotRun(tx, { matchupId: m.id, voterId: input.voterId, ipHash: input.ipHash, now }));
+    const held = bot || await shouldHoldVote(tx, { matchupId: m.id, choice: input.choice, voterId: input.voterId, now });
 
     // The unique (matchup_id, voter_id) constraint decides; counter moves only if a row went in.
     const ins = await tx.query<{ id: string }>(
@@ -150,8 +156,8 @@ export async function castVote(input: {
     if (held) {
       // Saved but not counted. The voter gets the normal answer with the real, unchanged totals.
       await tx.query(`insert into audit_log (actor, action, details) values
-         ('system', $1, jsonb_build_object('voteId', $2::text, 'matchupId', $3::text, 'choice', $4::text))`, [
-        HOLD_ACTION, ins[0].id, m.id, input.choice,
+         ('system', $1, jsonb_build_object('voteId', $2::text, 'matchupId', $3::text, 'choice', $4::text, 'reason', $5::text))`, [
+        HOLD_ACTION, ins[0].id, m.id, input.choice, bot ? BOT_REASON : "brake",
       ]);
       const [cur] = await tx.query<{ votes_a: number; votes_b: number }>(
         `select votes_a, votes_b from matchups where id = $1`,
