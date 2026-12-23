@@ -1,3 +1,4 @@
+import { excludeForeignVotes } from "@/lib/foreign-votes";
 import { applyReruns } from "@/lib/rerun";
 import { getDb, type Db } from "@/lib/db";
 import { buildSchedule, nextNoonEastern, type ScheduleMode } from "@/lib/services/schedule";
@@ -389,6 +390,7 @@ async function advanceInTx(t: Db, now: Date): Promise<AdvanceResult[]> {
   const stamp = now.toISOString();
   // Before anything closes, so a round that starts over never picks winners from the old votes.
   for (const id of await applyReruns(t, now)) touched.add(id);
+  await excludeForeignVotes(t, now);
   for (let pass = 0; pass < MAX_PASSES; pass++) {
     // 1. Claim and close every open matchup that is due. Only the caller that flips the row sees it.
     const claimed = await t.query<ClaimedMatchup>(
