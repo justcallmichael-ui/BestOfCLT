@@ -31,6 +31,17 @@ it("stops counting listed addresses once, keeps the rest, and changes the winner
   expect(log).toHaveLength(1);
   expect(log[0].details.count).toBe(2);
   expect((await db.query(`select 1 from votes`)).length).toBe(3);
+  // Review groups only count until their name is approved.
+  await vote("4", "b", "2.2.2.2"); await vote("5", "a", "3.3.3.3");
+  await db.query(`update matchups set votes_a = 1, votes_b = 2`);
+  const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.stubEnv("REVIEW_IPS", JSON.stringify({ A: ["2.2.2.2"], B: ["3.3.3.3"] }));
+  await advanceDueRounds(now);
+  expect(spy.mock.calls.flat().join()).toContain('vote-review A [{"place":"E2","votes":1,"already_out":0}]');
+  expect(await score()).toEqual({ a: 1, b: 2 });
+  vi.stubEnv("REVIEW_EXCLUDE", "B");
+  await advanceDueRounds(now); await advanceDueRounds(now);
+  expect(await score()).toEqual({ a: 0, b: 2 });
   await advanceDueRounds(new Date("2026-12-23T22:00:01Z"));
   expect((await db.query<{ w: string }>(`select winner_id w from matchups`))[0].w).toBe(e[1].id);
 });
