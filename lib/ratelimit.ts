@@ -7,6 +7,8 @@ export const LIMITS = {
   // Same network and same device fingerprint: a handful of identical phones on one wifi is
   // normal, a long run is one person clearing cookies.
   perTargetPerDevicePerDay: 5,
+  // Final Four and Championship: one vote per device in each game.
+  finalsPerDevice: 1,
   nominationsPerIpPerDay: 15,
 } as const;
 
@@ -64,7 +66,15 @@ export async function voteDeviceLimited(db: Db, matchupId: string, voterId: stri
        and v.created_at > $4::timestamptz - interval '1 day'`,
     [matchupId, ipHash, voterId, now.toISOString()],
   );
-  return n >= LIMITS.perTargetPerDevicePerDay;
+  if (n < LIMITS.finalsPerDevice) return false;
+  if (n >= LIMITS.perTargetPerDevicePerDay) return true;
+  // The last two rounds have at most two games.
+  const games = await count(
+    db,
+    `select count(*) as n from matchups where round_id = (select round_id from matchups where id = $1)`,
+    [matchupId],
+  );
+  return games <= 2;
 }
 
 export async function upvoteDeviceLimited(db: Db, entrantId: string, voterId: string, ipHash: string, now: Date): Promise<boolean> {

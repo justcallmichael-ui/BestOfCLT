@@ -185,7 +185,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
           setNotice(
             (e as ApiError).status === 409
               ? "That game just closed. Loading what is next."
-              : "Too many votes from your connection. Loading what is next.",
+              : "This phone or connection already voted in this matchup. Loading what is next.",
           );
           await sleep(1200);
         } else {
@@ -211,7 +211,7 @@ export function VoteScreen({ slug, embedded = false }: { slug: string; embedded?
         }
         setNotice(
           failed(e)
-            ? "Too many votes from your connection."
+            ? "This phone or connection already voted in this matchup."
             : "Your last vote did not go through. Check your connection.",
         );
       });

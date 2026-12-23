@@ -121,6 +121,20 @@ describe("castVote", () => {
     expect((await castVote({ matchupId: m[0], choice: "a", voterId: away, ipHash: "lte" })).kind).toBe("ok");
   });
 
+  it("allows one vote per device in each Final Four game, two in total", async () => {
+    const [{ round_id: rid }] = await db.query<{ round_id: string }>(`select round_id from matchups where id = $1`, [m[0]]);
+    const extra = await db.query<{ id: string }>(`select id from matchups where round_id = $1 and id <> all($2::uuid[])`, [rid, [m[0], m[1]]]);
+    await db.query(`delete from matchups where id = any($1::uuid[])`, [extra.map((x) => x.id)]);
+    const first = await voter("ff1", "phone");
+    expect((await castVote({ matchupId: m[0], choice: "a", voterId: first, ipHash: "wifi" })).kind).toBe("ok");
+    expect((await castVote({ matchupId: m[1], choice: "a", voterId: first, ipHash: "wifi" })).kind).toBe("ok");
+    expect((await castVote({ matchupId: m[0], choice: "b", voterId: first, ipHash: "wifi" })).kind).toBe("already");
+    const cleared = await voter("ff2", "phone"); // same phone, cookies cleared
+    for (const id of [m[0], m[1]]) expect((await castVote({ matchupId: id, choice: "a", voterId: cleared, ipHash: "wifi" })).kind).toBe("rate_limited");
+    const spouse = await voter("ff3", "other-phone");
+    expect((await castVote({ matchupId: m[0], choice: "b", voterId: spouse, ipHash: "wifi" })).kind).toBe("ok");
+  });
+
   it("rate limits votes per matchup per ip hash at 30", async () => {
     for (let i = 0; i < 30; i++) {
       const v = await voter(`rl${i}`);
