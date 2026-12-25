@@ -48,6 +48,9 @@ export default async function ContestWinnersPage({ params }: Props) {
             </ul>
           </section>
         ))}
+        {slug === "pizza" ? (
+          <Link href="/pizza-2026-voting" className="btn btn-ghost">How the voting went</Link>
+        ) : null}
         <Link href={`/t/${encodeURIComponent(slug)}/bracket`} className="btn btn-ghost">See the full bracket</Link>
       </div>
     </>

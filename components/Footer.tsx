@@ -14,8 +14,8 @@ export function Footer() {
           </a>
         </p>
         <p className="text-center text-sm text-muted">
-          <a href="/what-happened" className="font-semibold underline underline-offset-2">
-            What happened with the voting
+          <a href="/pizza-2026-voting" className="font-semibold underline underline-offset-2">
+            2026 Pizza Contest: how the voting went
           </a>
         </p>
         <p className="text-center text-sm text-muted">
