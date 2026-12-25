@@ -37,7 +37,7 @@ describe("database", () => {
       `select tablename from pg_tables where schemaname = 'public' order by 1`,
     );
     expect(rows.map((r) => r.tablename)).toEqual(
-      ["audit_log", "entrants", "matchups", "rounds", "tournaments", "upvotes", "voters", "votes"],
+      ["audit_log", "entrants", "matchups", "next_contest_votes", "rounds", "tournaments", "upvotes", "voters", "votes"],
     );
     expect(getDb()).toBe(db);
   });
@@ -47,7 +47,7 @@ describe("database", () => {
       `select c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'r'`,
     );
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(9);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

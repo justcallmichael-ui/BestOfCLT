@@ -231,6 +231,10 @@ export const api = {
     }),
 };
 
+export type NextContestState = { tally: { choice: string; votes: number }[]; mine: string | null };
+export const getNextContest = () => request<NextContestState>("/api/next-contest");
+export const pickNextContest = (choice: string) => request<NextContestState>("/api/next-contest", { method: "POST", body: { choice } });
+
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) {
     if (e.status === 404) return "We could not find that tournament.";

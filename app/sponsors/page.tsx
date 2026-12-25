@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteNav } from "@/components/NavBar";
 
 export const metadata: Metadata = {
   title: "Sponsor or contact us",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 const STATS = [
-  { value: "26,825", label: "votes cast in our first contest" },
+  { value: "26,825", label: "votes cast in our first contest by Dec 20" },
   { value: "74", label: "local restaurants nominated, 64 made the bracket" },
   { value: "23,000+", label: "visitors since the contest opened on Dec 10" },
   { value: "3,076", label: "visitors on the busiest day, Dec 12" },
@@ -30,13 +31,15 @@ const OPTIONS = [
 
 export default function SponsorsPage() {
   return (
+    <>
+    <SiteNav />
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10">
       <header className="flex flex-col gap-2">
         <p className="display text-sm tracking-wide text-accent">Part of the CLT Beat network</p>
         <h1 className="display text-4xl md:text-5xl">Put your business in front of Charlotte&apos;s biggest food vote.</h1>
         <p className="text-lg text-muted">
           Best of CLT is a March Madness style bracket where Charlotte votes for its favorite local restaurants, one head
-          to head matchup at a time. Our first contest, Charlotte pizza, is happening now. Voting is free and takes one
+          to head matchup at a time. Our first contest, Charlotte pizza, finished on Christmas Day 2026. Voting is free and takes one
           tap or swipe.
         </p>
       </header>
@@ -119,5 +122,6 @@ export default function SponsorsPage() {
         </form>
       </section>
     </div>
+    </>
   );
 }

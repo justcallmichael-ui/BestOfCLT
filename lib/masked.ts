@@ -28,3 +28,13 @@ export function maskedConnection(): boolean {
     return false; // not running on Cloudflare (tests, local development)
   }
 }
+
+/** True only when Cloudflare says the visitor is in another country. */
+export function outsideUs(): boolean {
+  try {
+    const cf = getCloudflareContext().cf as { country?: string } | undefined;
+    return !!cf?.country && cf.country !== "US";
+  } catch {
+    return false;
+  }
+}

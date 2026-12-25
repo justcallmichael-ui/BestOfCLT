@@ -2,7 +2,10 @@ import Link from "next/link";
 import { TournamentHome } from "@/components/TournamentHome";
 import { TournamentNav } from "@/components/TournamentNav";
 import { getDb } from "@/lib/db";
+import { SiteNav } from "@/components/NavBar";
+import { SiteHome } from "@/components/SiteHome";
 import { brand } from "@/lib/config";
+import { finishedContests } from "@/lib/services/contests";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +22,18 @@ async function newest(): Promise<{ slug: string; status: string } | null> {
 
 export default async function Home() {
   const t = await newest();
+  if (t?.status === "complete") {
+    // Between contests: the champion, the pick for what is next and past winners.
+    const contests = await finishedContests();
+    if (contests.length > 0) {
+      return (
+        <>
+          <SiteNav />
+          <SiteHome contests={contests} />
+        </>
+      );
+    }
+  }
   if (t) {
     // Show the live tournament right here so the address stays cltbestof.com.
     return (
