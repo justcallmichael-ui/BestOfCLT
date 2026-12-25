@@ -34,7 +34,7 @@ export async function finishedContests(): Promise<Contest[]> {
      join matchups m on m.round_id = r.id and m.winner_id is not null
      join entrants w on w.id = m.winner_id
      left join entrants l on l.id = case when m.winner_id = m.entrant_a_id then m.entrant_b_id else m.entrant_a_id end
-     where t.status = 'complete'
+     where t.status = 'complete' and t.slug not like 'practice%' -- the test run is not a real winner
      order by m.closes_at desc`,
   );
   return rows.map((r) => ({

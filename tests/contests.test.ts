@@ -44,6 +44,12 @@ it("does not list a contest that is still running", async () => {
   expect(await finishedContests()).toEqual([]);
 });
 
+it("never shows the practice contest as a winner", async () => {
+  await contest("complete");
+  await db.query(`update tournaments set slug = 'practice'`);
+  expect(await finishedContests()).toEqual([]);
+});
+
 it("takes one next contest pick per person, lets them change it, and caps repeats", async () => {
   const voter = async (cookie: string, fp: string) =>
     (await db.query<{ id: string }>(`insert into voters (cookie_id,fingerprint_hash) values ($1,$2) returning id`, [cookie, fp]))[0].id;
