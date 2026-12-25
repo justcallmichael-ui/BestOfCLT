@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { SiteNav } from "@/components/NavBar";
 import { WinnerCards } from "@/components/WinnerCards";
 import { finishedContests } from "@/lib/services/contests";
-import { logVoteFacts } from "@/lib/vote-facts";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -12,7 +11,6 @@ export const metadata: Metadata = {
 
 export default async function WinnersPage() {
   const contests = await finishedContests();
-  await logVoteFacts();
   return (
     <>
       <SiteNav />
