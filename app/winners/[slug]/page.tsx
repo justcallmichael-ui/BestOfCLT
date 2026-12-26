@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteNav } from "@/components/NavBar";
 import { PlaceLink } from "@/components/PlaceLink";
+import { isNoIg } from "@/lib/handles";
+import { SITE } from "@/lib/site";
 import { finishedContests, finishOrder } from "@/lib/services/contests";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +15,17 @@ const find = async (slug: string) => (await finishedContests()).find((c) => c.sl
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await find((await params).slug);
   if (!c) return { title: "Winners" };
-  const title = `Best ${c.category} in Charlotte ${c.year}: all ${c.places} places ranked`;
-  const description = `Charlotte voted ${c.champion.name} the best ${c.category.toLowerCase()} of ${c.year}. See how all ${c.places} places finished.`;
-  return { title, description, openGraph: { title, description } };
+  const cat = c.category.toLowerCase();
+  const title = `Best ${c.category} in Charlotte ${c.year}: The Top ${c.places}, Voted by You`;
+  const description = `Who has the best ${cat} in Charlotte, NC? Voters picked ${c.champion.name} number 1 for ${c.year}. See all ${c.places} local ${cat} spots in the bracket, with Instagram links.`;
+  const url = `${SITE}/winners/${encodeURIComponent(c.slug)}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "article", publishedTime: c.closedAt },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function ContestWinnersPage({ params }: Props) {
@@ -23,18 +33,60 @@ export default async function ContestWinnersPage({ params }: Props) {
   const c = await find(slug);
   if (!c) notFound();
   const groups = await finishOrder(slug);
+  const cat = c.category.toLowerCase();
+  const url = `${SITE}/winners/${encodeURIComponent(slug)}`;
+  const all = groups.flatMap((g) => g.places);
+  const finalFour = groups[2]?.places ?? [];
+  // Tells search engines this is a ranked list of local restaurants.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        name: `Best ${c.category} in Charlotte ${c.year}`,
+        url,
+        numberOfItems: all.length,
+        itemListOrder: "https://schema.org/ItemListOrderAscending",
+        itemListElement: all.map((p, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "Restaurant",
+            name: p.name,
+            ...(isNoIg(p.igHandle) ? {} : { sameAs: `https://www.instagram.com/${p.igHandle}/` }),
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "CLT Best Of", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Winners", item: `${SITE}/winners` },
+          { "@type": "ListItem", position: 3, name: `Best ${c.category} ${c.year}`, item: url },
+        ],
+      },
+    ],
+  };
   return (
     <>
       <SiteNav />
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-7 px-4 py-8">
-        <div>
-          <h1 className="display text-4xl md:text-5xl">Charlotte&apos;s Best {c.category} {c.year}</h1>
-          <p className="text-lg text-muted">How all {c.places} places finished. Tap any place to open its Instagram.</p>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+        <div className="flex flex-col gap-3">
+          <h1 className="display text-4xl md:text-5xl">The Best {c.category} in Charlotte, {c.year}</h1>
+          <p className="max-w-3xl text-lg">
+            <strong>{c.champion.name} was voted the best {cat} in Charlotte for {c.year}.</strong>{" "}
+            {c.places} local {cat} spots from the Charlotte area went head to head in a bracket, and the public picked the
+            winner of every matchup.
+            {c.runnerUp ? ` ${c.runnerUp.name} finished second.` : ""}
+            {finalFour.length === 2 ? ` ${finalFour[0].name} and ${finalFour[1].name} also made the Final Four.` : ""}
+          </p>
+          <p className="text-lg text-muted">These are all {c.places} places in the bracket. Tap any place to open its Instagram.</p>
         </div>
         {groups.map((g, i) => (
           <section key={g.label} className="flex flex-col gap-3">
             <h2 className="display text-2xl">
-              {g.label} <span className="text-lg text-accent">{g.note}</span>
+              {i < 2 ? <>{g.label} <span className="text-lg text-accent">{g.note}</span></> : g.note}
             </h2>
             <ul className={`grid gap-3 ${i < 2 ? "" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
               {g.places.map((p) => (
@@ -48,6 +100,17 @@ export default async function ContestWinnersPage({ params }: Props) {
             </ul>
           </section>
         ))}
+        <section className="flex max-w-3xl flex-col gap-3 text-lg">
+          <h2 className="display text-2xl">How the best {cat} in Charlotte was picked</h2>
+          <p>
+            Anyone could nominate a local {cat} spot, and national chains were not allowed. The {c.places} places with the
+            most support made the bracket. Every round lasted 24 hours, and the place with the most votes moved on until one
+            was left.
+          </p>
+          <p>
+            This is a public vote, not a critic&apos;s list. Places that reached the same round are listed in ABC order.
+          </p>
+        </section>
         {slug === "pizza" ? (
           <Link href="/pizza-2026-voting" className="btn btn-ghost">How the voting went</Link>
         ) : null}

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { TournamentHome } from "@/components/TournamentHome";
 import { TournamentNav } from "@/components/TournamentNav";
@@ -5,9 +6,15 @@ import { getDb } from "@/lib/db";
 import { SiteNav } from "@/components/NavBar";
 import { SiteHome } from "@/components/SiteHome";
 import { brand } from "@/lib/config";
+import { SITE } from "@/lib/site";
 import { finishedContests } from "@/lib/services/contests";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: { absolute: "CLT Best Of: Charlotte Votes on the Best Local Food" },
+  description: "Charlotte votes for the best local restaurants, one matchup at a time. See the winners, how every place finished, and pick the next contest.",
+  alternates: { canonical: `${SITE}/` },
+};
 
 async function newest(): Promise<{ slug: string; status: string } | null> {
   try {

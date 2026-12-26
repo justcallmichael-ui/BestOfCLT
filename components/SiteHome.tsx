@@ -25,7 +25,7 @@ export function SiteHome({ contests }: { contests: Contest[] }) {
         )}
         <p className="text-lg text-white/85">Voted number 1 out of {latest.places} Charlotte area {latest.category.toLowerCase()} spots</p>
         <Link href={`/winners/${encodeURIComponent(latest.slug)}`} className="btn btn-primary">
-          See how all {latest.places} finished
+          See the full Top {latest.places}
         </Link>
       </section>
 

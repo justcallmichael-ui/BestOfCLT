@@ -29,13 +29,13 @@ async function contest(status: string) {
 it("lists a finished contest and how every place finished, once each", async () => {
   await contest("complete");
   expect(await finishedContests()).toEqual([
-    { slug: "pizza", category: "Pizza", year: 2026, places: 4, champion: { igHandle: "jamzpizzeria", name: "Jamz Pizzeria" }, runnerUp: { igHandle: "d", name: "d" } },
+    { slug: "pizza", category: "Pizza", year: 2026, closedAt: expect.any(String), places: 4, champion: { igHandle: "jamzpizzeria", name: "Jamz Pizzeria" }, runnerUp: { igHandle: "d", name: "d" } },
   ]);
   const g = await finishOrder("pizza");
   expect(g.map((x) => [x.label, x.note, x.places.map((p) => p.igHandle)])).toEqual([
-    ["1st", "Champion", ["jamzpizzeria"]],
-    ["2nd", "Runner up", ["d"]],
-    ["Tied for 3rd", "Made it to the Final Four", ["b", "c"]],
+    ["1st Place", "Champion", ["jamzpizzeria"]],
+    ["2nd Place", "Runner up", ["d"]],
+    ["Final Four", "Also made the Final Four", ["b", "c"]],
   ]);
 });
 

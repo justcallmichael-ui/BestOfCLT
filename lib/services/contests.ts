@@ -14,7 +14,7 @@ const POLISHED: Record<string, string> = {
 };
 
 export type Place = { igHandle: string; name: string };
-export type Contest = { slug: string; category: string; year: number; champion: Place; runnerUp: Place | null; places: number };
+export type Contest = { slug: string; category: string; year: number; closedAt: string; champion: Place; runnerUp: Place | null; places: number };
 export type FinishGroup = { label: string; note: string; places: Place[] };
 
 const toPlace = (e: PublicEntrant): Place => ({ igHandle: e.igHandle, name: POLISHED[e.igHandle] ?? e.displayName });
@@ -41,18 +41,14 @@ export async function finishedContests(): Promise<Contest[]> {
     slug: r.slug,
     category: r.category.charAt(0).toUpperCase() + r.category.slice(1),
     year: new Date(r.closed).getUTCFullYear(),
+    closedAt: new Date(r.closed).toISOString(),
     champion: { igHandle: r.win_h, name: POLISHED[r.win_h] ?? r.win_n },
     runnerUp: r.lose_h ? { igHandle: r.lose_h, name: POLISHED[r.lose_h] ?? r.lose_n ?? r.lose_h } : null,
     places: Number(r.places),
   }));
 }
 
-const ordinal = (n: number) => {
-  const t = n % 100;
-  return `${n}${t > 10 && t < 14 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th")}`;
-};
-
-/** Every place in a finished contest, best finish first. Places knocked out in the same round are tied. */
+/** Every place in a finished contest, best finish first, grouped by the furthest round each one reached. */
 export async function finishOrder(slug: string): Promise<FinishGroup[]> {
   const bracket = await getBracket(slug);
   const rounds = [...(bracket?.rounds ?? [])].sort((x, y) => y.number - x.number);
@@ -60,18 +56,13 @@ export async function finishOrder(slug: string): Promise<FinishGroup[]> {
   if (!final?.winnerId) return [];
   const champ = final.a?.id === final.winnerId ? final.a : final.b;
   if (!champ) return [];
-  const groups: FinishGroup[] = [{ label: "1st", note: "Champion", places: [toPlace(champ)] }];
-  let next = 2;
+  const groups: FinishGroup[] = [{ label: "1st Place", note: "Champion", places: [toPlace(champ)] }];
   for (const r of rounds) {
     const out = r.matchups.flatMap((m) => [m.a, m.b].filter((e): e is PublicEntrant => !!e && !!m.winnerId && e.id !== m.winnerId));
     if (out.length === 0) continue;
-    const runnerUp = next === 2;
-    groups.push({
-      label: out.length > 1 ? `Tied for ${ordinal(next)}` : ordinal(next),
-      note: runnerUp ? "Runner up" : `Made it to the ${r.name}`,
-      places: out.map(toPlace),
-    });
-    next += out.length;
+    const places = out.map(toPlace).sort((x, y) => x.name.localeCompare(y.name));
+    if (r === rounds[0]) groups.push({ label: "2nd Place", note: "Runner up", places });
+    else groups.push({ label: r.name.replace("Round of", "Top"), note: `Also made the ${r.name.replace("Round of", "Top")}`, places });
   }
   return groups;
 }

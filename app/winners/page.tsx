@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/NavBar";
+import { SITE } from "@/lib/site";
 import { WinnerCards } from "@/components/WinnerCards";
 import { finishedContests } from "@/lib/services/contests";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
+  alternates: { canonical: `${SITE}/winners` },
   title: "Winners",
   description: "Every CLT Best Of champion, voted on by Charlotte, with how every place finished.",
 };

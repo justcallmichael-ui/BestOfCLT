@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/NavBar";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: `${SITE}/pizza-2026-voting` },
   title: "Our First Pizza Contest, 2026: The Voting",
   description: "The fake votes in the first CLT Best Of pizza contest, December 2026, what we did about them, and how the final result holds up.",
 };
