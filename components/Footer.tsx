@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { brand } from "@/lib/config";
 
 export function Footer() {
@@ -9,9 +10,9 @@ export function Footer() {
           Follow {brand.presentedBy} for updates
         </a>
         <p className="text-center text-sm text-muted">
-          <a href="/cards" className="font-semibold underline underline-offset-2">
-            Get your story cards
-          </a>
+          <Link href="/badges" className="font-semibold underline underline-offset-2">
+            Restaurants: get your badge
+          </Link>
         </p>
         <p className="text-center text-sm text-muted">
           <a href="/pizza-2026-voting" className="font-semibold underline underline-offset-2">

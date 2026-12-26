@@ -44,6 +44,7 @@ export function SiteNav() {
         { href: "/", label: "Home" },
         { href: "/vote", label: "Vote" },
         { href: "/winners", label: "Winners", match: "/winners" },
+        { href: "/pizza", label: "Pizza", match: "/pizza" },
         { href: "/sponsors", label: "Sponsors" },
       ]}
     />

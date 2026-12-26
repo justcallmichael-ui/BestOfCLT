@@ -83,19 +83,22 @@ export default async function ContestWinnersPage({ params }: Props) {
             {c.runnerUp ? ` ${c.runnerUp.name} finished second.` : ""}
             {finalFour.length === 2 ? ` ${finalFour[0].name} and ${finalFour[1].name} also made the Final Four.` : ""}
           </p>
-          <p className="text-lg text-muted">These are all {c.places} places in the bracket. Tap any place to see its locations and how it did.</p>
+          <p className="text-lg text-muted">These are all {c.places} places in the bracket. Tap any place for directions, hours and how it did.</p>
+          {slug === "pizza" ? (
+            <Link href="/pizza" className="btn btn-primary sm:w-fit">Find pizza near you</Link>
+          ) : null}
         </div>
         {groups.map((g, i) => (
           <section key={g.label} className="flex flex-col gap-3">
             <h2 className="display text-2xl">
               {i < 2 ? <>{g.label} <span className="text-lg text-accent">{g.note}</span></> : g.note}
             </h2>
-            <ul className={`grid gap-3 ${i < 2 ? "" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
+            <ul className={`grid gap-3 ${i < 2 ? "" : "grid-cols-2 lg:grid-cols-4"}`}>
               {g.places.map((p) => (
-                <li key={p.igHandle} className="min-w-0">
+                <li key={p.igHandle} className="flex min-w-0">
                   <PlaceLink
                     place={p}
-                    className={`panel display block min-w-0 p-4 ${i === 0 ? "border-4! border-[#E5B11C]! text-center text-5xl" : i === 1 ? "text-center text-3xl" : "text-lg"}`}
+                    className={`panel display flex w-full min-w-0 flex-col justify-between p-4 ${i === 0 ? "border-4! border-[#E5B11C]! text-center text-5xl" : i === 1 ? "text-center text-3xl" : "text-lg"}`}
                   />
                 </li>
               ))}
@@ -113,9 +116,6 @@ export default async function ContestWinnersPage({ params }: Props) {
             This is a public vote, not a critic&apos;s list. Places that reached the same round are listed in ABC order.
           </p>
         </section>
-        {slug === "pizza" ? (
-          <Link href="/pizza" className="btn btn-primary">Find pizza near you</Link>
-        ) : null}
         {slug === "pizza" ? (
           <Link href="/pizza-2026-voting" className="btn btn-ghost">How the voting went</Link>
         ) : null}

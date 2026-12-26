@@ -127,9 +127,11 @@ export default async function RestaurantPage({ params }: Props) {
           </section>
         ) : null}
         <Link href={`/winners/${PIZZA}`} className="btn btn-primary">See the full Top 64</Link>
-        <p className="text-center text-muted">
-          Is this your restaurant? <Link href="/sponsors" className="font-bold underline underline-offset-4">Tell us what to fix or add</Link>
-        </p>
+        <section className="panel flex flex-col items-center gap-3 p-6 text-center">
+          <h2 className="display text-2xl">Is this your restaurant?</h2>
+          {did ? <Link href={`/badges/${p.slug}`} className="btn btn-primary">Get your free badge</Link> : null}
+          <Link href="/sponsors" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Tell us what to fix or add</Link>
+        </section>
       </div>
     </>
   );
