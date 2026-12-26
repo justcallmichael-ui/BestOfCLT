@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from "vitest";
 import type { Db } from "@/lib/db";
-import { finishedContests, finishOrder } from "@/lib/services/contests";
+import { AREAS, PLACES } from "@/lib/places";
+import { finishedContests, finishOrder, runOf } from "@/lib/services/contests";
 import { nextTally, pickNext } from "@/lib/services/next-contest";
 import { createTestDb } from "./helpers/db";
 
@@ -37,6 +38,23 @@ it("lists a finished contest and how every place finished, once each", async () 
     ["2nd Place", "Runner up", ["d"]],
     ["Final Four", "Also made the Final Four", ["b", "c"]],
   ]);
+});
+
+it("shows one place's run through the bracket", async () => {
+  await contest("complete");
+  expect(await runOf("pizza", "d")).toEqual([
+    { round: "Final Four", won: true, opponent: { igHandle: "c", name: "c" } },
+    { round: "Championship", won: false, opponent: { igHandle: "jamzpizzeria", name: "Jamz Pizzeria" } },
+  ]);
+});
+
+it("keeps every restaurant page address and Google listing unique, and every area in use", () => {
+  const uniq = (l: string[]) => expect(new Set(l).size).toBe(l.length);
+  uniq(PLACES.map((p) => p.slug));
+  uniq(PLACES.map((p) => p.handle));
+  uniq(PLACES.flatMap((p) => p.spots.map((s) => s.placeId)));
+  for (const a of Object.keys(AREAS)) expect(PLACES.some((p) => p.spots.some((s) => s.area === a))).toBe(true);
+  expect(PLACES).toHaveLength(63);
 });
 
 it("does not list a contest that is still running", async () => {

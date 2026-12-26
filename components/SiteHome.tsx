@@ -29,6 +29,16 @@ export function SiteHome({ contests }: { contests: Contest[] }) {
         </Link>
       </section>
 
+      {latest.slug === "pizza" ? (
+        <section className="panel flex flex-col items-center justify-between gap-4 p-6 text-center md:flex-row md:text-left">
+          <div>
+            <h2 className="display text-3xl">Want pizza tonight?</h2>
+            <p className="text-muted">Pick your side of town and we will pick the pizza spot.</p>
+          </div>
+          <Link href="/pizza" className="btn btn-primary shrink-0">Find pizza near you</Link>
+        </section>
+      ) : null}
+
       <section id="next" className="flex scroll-mt-4 flex-col gap-3">
         <div>
           <h2 className="display text-3xl">What should we vote on next?</h2>

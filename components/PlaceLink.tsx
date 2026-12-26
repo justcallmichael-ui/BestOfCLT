@@ -1,13 +1,22 @@
+import Link from "next/link";
 import { isNoIg } from "@/lib/handles";
+import { placeByHandle } from "@/lib/places";
 import type { Place } from "@/lib/services/contests";
 
-/** A place's name and handle. Opens its Instagram when it has one. */
+/** A place's name and handle. Opens its own page here, or its Instagram when it has no page yet. */
 export function PlaceLink({ place, className = "" }: { place: Place; className?: string }) {
+  const page = placeByHandle(place.igHandle);
+  const inside = (
+    <>
+      {place.name}
+      {isNoIg(place.igHandle) ? null : <span className="block truncate text-sm font-semibold text-accent">@{place.igHandle}</span>}
+    </>
+  );
+  if (page) return <Link href={`/restaurants/${page.slug}`} className={className}>{inside}</Link>;
   if (isNoIg(place.igHandle)) return <span className={className}>{place.name}</span>;
   return (
     <a href={`https://www.instagram.com/${encodeURIComponent(place.igHandle)}/`} target="_blank" rel="noopener noreferrer" className={className}>
-      {place.name}
-      <span className="block truncate text-sm font-semibold text-accent">@{place.igHandle}</span>
+      {inside}
     </a>
   );
 }

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteNav } from "@/components/NavBar";
 import { PlaceLink } from "@/components/PlaceLink";
 import { isNoIg } from "@/lib/handles";
+import { placeByHandle } from "@/lib/places";
 import { SITE } from "@/lib/site";
 import { finishedContests, finishOrder } from "@/lib/services/contests";
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!c) return { title: "Winners" };
   const cat = c.category.toLowerCase();
   const title = `Best ${c.category} in Charlotte ${c.year}: The Top ${c.places}, Voted by You`;
-  const description = `Who has the best ${cat} in Charlotte, NC? Voters picked ${c.champion.name} number 1 for ${c.year}. See all ${c.places} local ${cat} spots in the bracket, with Instagram links.`;
+  const description = `Who has the best ${cat} in Charlotte, NC? Voters picked ${c.champion.name} number 1 for ${c.year}. See all ${c.places} local ${cat} spots in the bracket and where to find them.`;
   const url = `${SITE}/winners/${encodeURIComponent(c.slug)}`;
   return {
     title,
@@ -53,6 +54,7 @@ export default async function ContestWinnersPage({ params }: Props) {
           item: {
             "@type": "Restaurant",
             name: p.name,
+            ...(placeByHandle(p.igHandle) ? { url: `${SITE}/restaurants/${placeByHandle(p.igHandle)!.slug}` } : {}),
             ...(isNoIg(p.igHandle) ? {} : { sameAs: `https://www.instagram.com/${p.igHandle}/` }),
           },
         })),
@@ -81,7 +83,7 @@ export default async function ContestWinnersPage({ params }: Props) {
             {c.runnerUp ? ` ${c.runnerUp.name} finished second.` : ""}
             {finalFour.length === 2 ? ` ${finalFour[0].name} and ${finalFour[1].name} also made the Final Four.` : ""}
           </p>
-          <p className="text-lg text-muted">These are all {c.places} places in the bracket. Tap any place to open its Instagram.</p>
+          <p className="text-lg text-muted">These are all {c.places} places in the bracket. Tap any place to see its locations and how it did.</p>
         </div>
         {groups.map((g, i) => (
           <section key={g.label} className="flex flex-col gap-3">
@@ -111,6 +113,9 @@ export default async function ContestWinnersPage({ params }: Props) {
             This is a public vote, not a critic&apos;s list. Places that reached the same round are listed in ABC order.
           </p>
         </section>
+        {slug === "pizza" ? (
+          <Link href="/pizza" className="btn btn-primary">Find pizza near you</Link>
+        ) : null}
         {slug === "pizza" ? (
           <Link href="/pizza-2026-voting" className="btn btn-ghost">How the voting went</Link>
         ) : null}

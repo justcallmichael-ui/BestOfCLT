@@ -1,23 +1,14 @@
 import { getDb } from "@/lib/db";
+import { placeByHandle } from "@/lib/places";
 import { getBracket, type PublicEntrant } from "@/lib/services/bracket";
 
 // Finished contests: the champion card, past winners and how every place finished.
-
-/** Names that came straight from an Instagram handle, written the way people say them. */
-const POLISHED: Record<string, string> = {
-  jamzpizzeria: "Jamz Pizzeria",
-  antiochpizzashopmatthewsnc: "Antioch Pizza Shop",
-  giacomos_restaurantclt: "Giacomo's",
-  mamaspizzahuntersville: "Mama's Pizza Huntersville",
-  eatmariospizza: "Mario's Pizza",
-  houseofpizzacharlotte: "House of Pizza",
-};
 
 export type Place = { igHandle: string; name: string };
 export type Contest = { slug: string; category: string; year: number; closedAt: string; champion: Place; runnerUp: Place | null; places: number };
 export type FinishGroup = { label: string; note: string; places: Place[] };
 
-const toPlace = (e: PublicEntrant): Place => ({ igHandle: e.igHandle, name: POLISHED[e.igHandle] ?? e.displayName });
+const toPlace = (e: PublicEntrant): Place => ({ igHandle: e.igHandle, name: placeByHandle(e.igHandle)?.name ?? e.displayName });
 
 export async function finishedContests(): Promise<Contest[]> {
   const rows = await getDb().query<{
@@ -42,8 +33,8 @@ export async function finishedContests(): Promise<Contest[]> {
     category: r.category.charAt(0).toUpperCase() + r.category.slice(1),
     year: new Date(r.closed).getUTCFullYear(),
     closedAt: new Date(r.closed).toISOString(),
-    champion: { igHandle: r.win_h, name: POLISHED[r.win_h] ?? r.win_n },
-    runnerUp: r.lose_h ? { igHandle: r.lose_h, name: POLISHED[r.lose_h] ?? r.lose_n ?? r.lose_h } : null,
+    champion: { igHandle: r.win_h, name: placeByHandle(r.win_h)?.name ?? r.win_n },
+    runnerUp: r.lose_h ? { igHandle: r.lose_h, name: placeByHandle(r.lose_h)?.name ?? r.lose_n ?? r.lose_h } : null,
     places: Number(r.places),
   }));
 }
@@ -65,4 +56,20 @@ export async function finishOrder(slug: string): Promise<FinishGroup[]> {
     else groups.push({ label: r.name.replace("Round of", "Top"), note: `Also made the ${r.name.replace("Round of", "Top")}`, places });
   }
   return groups;
+}
+
+export type Game = { round: string; won: boolean; opponent: Place };
+
+/** One place's run through the bracket, first round first. */
+export async function runOf(slug: string, handle: string): Promise<Game[]> {
+  const bracket = await getBracket(slug);
+  const games: Game[] = [];
+  for (const r of [...(bracket?.rounds ?? [])].sort((x, y) => x.number - y.number)) {
+    for (const m of r.matchups) {
+      if (!m.a || !m.b || !m.winnerId) continue;
+      const me = m.a.igHandle === handle ? m.a : m.b.igHandle === handle ? m.b : null;
+      if (me) games.push({ round: r.name, won: m.winnerId === me.id, opponent: toPlace(me === m.a ? m.b : m.a) });
+    }
+  }
+  return games;
 }
