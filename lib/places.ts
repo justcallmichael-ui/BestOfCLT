@@ -80,8 +80,7 @@ export const PLACES: PlaceInfo[] = [
   p("hawthornespizza", "hawthornes", "Hawthorne's",
     s("7th Street", "elizabeth-myers-park", "ChIJN_PLjPefVogROPRYL8IczZE"), s("South End", "south-end-dilworth", "ChIJyTx5SWKfVogRP6ywUWKd4A0"),
     s("Highland Creek", "university-city", "ChIJBy7srD4dVIgRM5qdm0I2l7s"), s("Meridian Place", "east-charlotte", "ChIJ3YbFza8hVIgRPvsKQkMFNmU")),
-  // Not sure which Mario's this account belongs to, so no location is claimed.
-  p("eatmariospizza", "marios-pizza", "Mario's Pizza"),
+  p("eatmariospizza", "marios-pizza", "Mario's Italian Restaurant", s("Matthews", "matthews-mint-hill", "ChIJVSgpmIgmVIgR99kqLLdleWI")),
   p("thecrustpizzaclt", "the-crust", "The Crust", s("Park Towne Village", "southpark", "ChIJTaV-uUyfVogRMaiNROUqu9Q"), s("Promenade on Providence", "ballantyne-south-charlotte", "ChIJO0bKAIMnVIgRoUCd23FIPPU")),
   p("kritophers", "kristophers", "Kristophers", s("Matthews", "matthews-mint-hill", "ChIJz2GolAEkVIgROZLNMRxkhS4")),
   p("exchangepizzadepot", "exchange-pizza-depot", "Exchange Pizza Depot",
